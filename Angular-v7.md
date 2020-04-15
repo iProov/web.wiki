@@ -96,3 +96,126 @@ We then need to reference our new component in our app. The code below is again 
   </h1>
 </div>
 ```
+## Local language file
+Add below to your `tsconfig.json` file to import json files locally in Angular. The example below is based from the [Angular integration examples](#Angular-v7).
+
+```json
+{
+  "resolveJsonModule": true,
+  "esModuleInterop": true
+}
+```
+
+```typescript
+import { Component, OnInit, Injectable } from "@angular/core"
+import "@iproov/web"
+
+import Language from "./lang.json" // enter your relative path to desired language file
+
+@Component({
+  selector: "app-iproov",
+  templateUrl: "./iproov-component.html",
+})
+export class IproovComponent implements OnInit {
+  constructor() {
+    // this.getData() // external file example
+    this.language = <any>Language // local file example
+    this.token = "***YOUR_TOKEN_HERE***" // replace with your generated token
+  }
+
+  ngOnInit() {
+    // inject iproov-me component into page with token
+    window.addEventListener("WebComponentsReady", () => {
+      let iProovMe = document.createElement("iproov-me")
+      // set your generated token
+      iProovMe.setAttribute("token", this.token)
+      iProovMe.setAttribute("language", JSON.stringify(this.language))
+
+      // inject iproov element into your page
+      document.getElementById("iproov-container").insertAdjacentElement("beforebegin", iProovMe)
+    })
+  }
+}
+```
+## External language file
+Add below to your `tsconfig.json` file to import json files locally in Angular. The example below is based from the [Angular integration examples](#Angular-v7).
+
+```json
+{
+  "resolveJsonModule": true,
+  "esModuleInterop": true
+}
+```
+
+You then need to import `HttpClientModule` within your `app.module.ts`
+
+```typescript
+import { BrowserModule } from "@angular/platform-browser"
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core"
+import { HttpClientModule } from "@angular/common/http" // import HttpClientModule from Angular
+
+import { AppRoutingModule } from "./app-routing.module"
+import { AppComponent } from "./app.component"
+import { IproovComponent } from "./iproov.component"
+@NgModule({
+  declarations: [AppComponent, IproovComponent],
+  imports: [
+    BrowserModule,
+    HttpClientModule, // add new imported module here
+    AppRoutingModule,
+  ],
+  providers: [],
+  bootstrap: [AppComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class AppModule {}
+```
+
+Then within your component, you can access the HttpClient and inject into the `<iproov />` component as shown below.
+
+```typescript
+import { Component, OnInit, Injectable } from "@angular/core"
+import { HttpClient } from "@angular/common/http" // import HttpClient from angular
+import "@iproov/web"
+
+@Component({
+  selector: "app-iproov",
+  templateUrl: "./iproov-component.html",
+})
+export class IproovComponent implements OnInit {
+  // add HttpClient to component
+  constructor(private http: HttpClient) {
+    this.getData()
+  }
+  getData() {
+    // get the json file and return as a string
+    this.http.get("https://path-to-your-lang-file.json", { responseType: "text" }).subscribe(res => {
+      this.language = <any>res
+      this.injectElement()
+    })
+  }
+  ready = false
+  language = ""
+  token = "***YOUR_TOKEN_HERE***" // replace with your generated token
+  ngOnInit() {
+    // inject iproov-me component into page with token
+    window.addEventListener("WebComponentsReady", () => {
+      this.ready = true
+      this.injectElement()
+    })
+  }
+
+  injectElement() {
+    // only inject <iproov> component if lanugage has loaded and WebComponentsReady event has fired
+    if (this.ready && this.language) {
+      let iProovMe = document.createElement("iproov-me")
+      // set your generated token
+      iProovMe.setAttribute("token", this.token)
+      iProovMe.setAttribute("language", this.language)
+
+      // inject iproov element into your page
+      document.getElementById("iproov-container").insertAdjacentElement("beforebegin", iProovMe)
+    }
+  }
+}
+```
