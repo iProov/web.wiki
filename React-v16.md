@@ -26,3 +26,42 @@ class App extends Component {
 export default App;
 
 ```
+## External language file
+```javascript
+import React, { Component } from "react"
+import axios from "axios" // assumes you have already installed axios as a dependency
+import "@iproov/web" // includes the @iproov/web client into your app
+
+export default class App extends Component {
+  state = {
+    language: "", // keep empty to stop render firing until we have a language object
+    token: "***YOUR_TOKEN_HERE***",
+  }
+
+  componentDidMount() {
+    this.setLanguage()
+  }
+
+  async setLanguage() {
+    const path = "" // local or external path to language JSON file
+    const response = await axios.get(path).catch(error => console.error(error))
+
+    const language = await JSON.stringify(response.data)
+    this.setState({ language })
+  }
+
+  render() {
+    const { token, language } = this.state
+    // only render in the iproov component when we have a language object
+    if (!language) {
+      return null
+    }
+
+    return (
+      <div className="App">
+        <iproov-me token={token} language={language} />
+      </div>
+    )
+  }
+}
+
