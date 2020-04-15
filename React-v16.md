@@ -26,7 +26,7 @@ class App extends Component {
 export default App;
 
 ```
-## External language file
+## Include language file
 ```javascript
 import React, { Component } from "react"
 import axios from "axios" // assumes you have already installed axios as a dependency
