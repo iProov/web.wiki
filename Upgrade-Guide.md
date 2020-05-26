@@ -15,11 +15,14 @@ When the integrator detects a legacy webview app, when instantiating iProov Web:
 1. Set the `legacy_native_bridge` option to `true`.
   - This would look something like: `if (isLegacyWebViewApp) { element.setAttribute("legacy_native_bridge", "true"); }`
   - If this is not set, then in the case of old SDKs, the `unsupported` event would fire rather than fail silently. This is the current scenario in Web SDK 2.0.x.
+  - Note that enabling legacy mode means the SDK must be present, so it cannot be set for all user sessions (eg: desktop.)
 2. If using the standalone support checker, it must be instantiated with the `legacyNativeBridge` option: `new IProovSupport(logger, { legacyNativeBridge: true });`
   - The `logger` option can be `null` to fall back to `console`. Otherwise, any logger implementing the standard NodeJS or browser console logger levels will suffice.
 
 Note that the above steps must only be taken when the integrator detects an old webview app.
 
 To effectively support legacy cases, control is handed to the integrator to enable as they see fit. Legacy Native Bridge doesn't have any fine-grained mechanism to check whether a native SDK is available or not, and experience with customers implementing the Web SDK has shown that the integrator themselves have far better knowledge of when legacy mode would need to be invoked than the Web SDK could determine.
+
+As Native Bridge legacy mode overrides the default Web functionality and forces traffic to the SDK, this means that legacy mode must only be switched on by the integrator on a per-user basis.
 
 The presence of a detected Native Bridge 2.0 installation takes precedence over legacy mode. So a given webview app could upgrade their iProov Native SDK with no immediately required action from the iProov Web integrator. In other words, until legacy mode is removed, this is a "set and forget" solution.
