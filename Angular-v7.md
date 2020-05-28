@@ -2,7 +2,7 @@ Integrating with an Angular project has a few steps that need to be implemented 
 
 > Note that the iProov Web SDK has only been tested with Angular v7 and may not be compatible with earlier versions.
 
-The example below shows how to use iProov within your application and an example integrating with some of the events available for you to use. [View the full list of events](#https://github.com/iProov/web#-events)
+The example below shows how to use iProov within your application and an example integrating with some of the events available for you to use. [View the full list of events](https://github.com/iProov/web#-events)
 
 `iproov-component.html`
 
