@@ -1,10 +1,11 @@
+
 Integrating with an Angular project has a few steps that need to be implemented to work out of the box. You will first need to create a custom Angular component which will allow you to inject the iProov Web SDK into your project.
 
-> Note that the iProov Web SDK has only been tested with Angular v7 and may not be compatible with earlier versions.
+> Note that the iProov Web SDK has only been tested with Angular v10 and may not be compatible with earlier versions.
 
 The example below shows how to use iProov within your application and an example integrating with some of the events available for you to use. [View the full list of events](https://github.com/iProov/web#-events)
 
-`iproov-component.html`
+`iproov.component.html`
 
 ```html
 <!-- <iproov-me> web component is injected here-->
@@ -19,7 +20,7 @@ import "@iproov/web"
 
 @Component({
   selector: "app-iproov", // component name used to inject iproov into app <app-iproov>
-  template: "./iproov-component.html", // iproov-component.html as shown above
+  templateUrl: "./iproov.component.html", // iproov.component.html as shown above
 })
 export class IproovComponent implements OnInit {
   token = "***YOUR_TOKEN_HERE***" // replace with your generated token
@@ -97,7 +98,7 @@ We then need to reference our new component in our app. The code below is again 
 </div>
 ```
 ## Local language file
-Add below to your `tsconfig.json` file to import json files locally in Angular. The example below is based from the [Angular integration examples](#Angular-v7).
+Add below to your `tsconfig.json` file to import JSON files locally in Angular. The example below is based on the [Angular integration examples](#Angular-v7).
 
 ```json
 {
@@ -110,11 +111,11 @@ Add below to your `tsconfig.json` file to import json files locally in Angular. 
 import { Component, OnInit, Injectable } from "@angular/core"
 import "@iproov/web"
 
-import Language from "./lang.json" // enter your relative path to desired language file
+import Language from "./lang.json" // enter your relative path to the desired language file
 
 @Component({
   selector: "app-iproov",
-  templateUrl: "./iproov-component.html",
+  templateUrl: "./iproov.component.html",
 })
 export class IproovComponent implements OnInit {
   constructor() {
@@ -138,7 +139,7 @@ export class IproovComponent implements OnInit {
 }
 ```
 ## External language file
-Add below to your `tsconfig.json` file to import json files locally in Angular. The example below is based from the [Angular integration examples](#Angular-v7).
+Add below to your `tsconfig.json` file to import JSON files locally in Angular. The example below is based on the [Angular integration examples](#Angular-v7).
 
 ```json
 {
@@ -154,7 +155,6 @@ import { BrowserModule } from "@angular/platform-browser"
 import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core"
 import { HttpClientModule } from "@angular/common/http" // import HttpClientModule from Angular
 
-import { AppRoutingModule } from "./app-routing.module"
 import { AppComponent } from "./app.component"
 import { IproovComponent } from "./iproov.component"
 @NgModule({
@@ -162,7 +162,6 @@ import { IproovComponent } from "./iproov.component"
   imports: [
     BrowserModule,
     HttpClientModule, // add new imported module here
-    AppRoutingModule,
   ],
   providers: [],
   bootstrap: [AppComponent],
@@ -180,7 +179,7 @@ import "@iproov/web"
 
 @Component({
   selector: "app-iproov",
-  templateUrl: "./iproov-component.html",
+  templateUrl: "./iproov.component.html",
 })
 export class IproovComponent implements OnInit {
   // add HttpClient to component
