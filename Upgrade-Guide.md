@@ -1,4 +1,6 @@
-## Upgrading from v2.2.x to v3.0.x
+This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
+
+## Upgrading from v2.2.x to v3.0.x
 
 ### Assets and CDN
 
