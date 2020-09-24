@@ -4,7 +4,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ### Assets and CDN
 
-Apart from fonts, usage of the CDN is no longer necessary to load our dependencies. Fonts are still loaded through the CDN for the best browser performance and to avoid blocking downloads.
+Apart from fonts, usage of the CDN is no longer necessary to load our dependencies. Fonts are still loaded through the CDN for the best browser performance and to avoid blocking downloads. This method also avoids penalising integrations that override any fonts in our default interface.
 
 ### Customisation
 
