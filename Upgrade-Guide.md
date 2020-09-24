@@ -1,3 +1,32 @@
+## Upgrading from v2.2.x to v3.0.x
+
+### Assets and CDN
+
+Apart from fonts, usage of the CDN is no longer necessary to load our dependencies. Fonts are still loaded through the CDN for the best browser performance and to avoid blocking downloads.
+
+### Customisation
+
+* Rename the `"aborted"` slot and event handlers to `"cancelled"`.
+* Optionally implement a slot and event handler for `"interrupted"`.
+
+### Internationalisation
+
+ Ensure that any language customisation needed for iProov Liveness is applied to the new Liveness strings:
+    - `progress_assessing_liveness`
+    - `prompt_liveness_align_face`
+    - `prompt_liveness_no_face`
+    - `prompt_liveness_scan_completed`
+
+### Native Bridge
+
+If you haven't already, ensure that you have migrated from the legacy Native Bridge implementation described in the v2.0 -> v2.1 section.
+
+## Upgrading from v2.1.x to v2.2.x
+
+### Slots integration
+
+Ensure that `.iproov-lang-heading` and `.iproov-lang-term` classes are added, as the deprecated behaviour of searching for `h3` and `div` tags has been removed in this release line.
+
 ## Upgrading from v2.0.x to v2.1.x
 
 ### Native Bridge
