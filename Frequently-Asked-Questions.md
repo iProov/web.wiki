@@ -34,3 +34,9 @@ When including the SDK with NPM assessing the size impact is more complicated. D
 _These calculations were performed in September 2020 and are correct as of iProov Web SDK 3.0.1._
 
 This is achieved with a concept called "Tree Shaking" which for example should your app already use `@tensorflow/tfjs-core` (or another library which depends on `@tensorflow/tfjs-core`), the size impact that the SDK will have on your app will be lowered, becauses that module will be shared between your app and the iProov Web SDK when bundled using any ESM builder such as Webpack, Parcel or Rollup. More information about tree shaking can be found here: [https://bitsofco.de/what-is-tree-shaking/](https://bitsofco.de/what-is-tree-shaking/)
+
+# Why am I seeing a 404 error on a token metadata request?
+
+These 404 errors can be ignored and will disappear when the platform you are using has been upgraded, which will support the latest version of iProov Liveness.
+
+Note that Liveness transactions are only supported on our beta platform as of October 1st 2020. To request access and for more information, please contact support@iproov.com.
