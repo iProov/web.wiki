@@ -15,6 +15,16 @@ TrueType Fonts|.ttf|application/x-font-truetype|:heavy_check_mark:
 Fonts|.svg|image/svg+xml|:heavy_check_mark:
 JavaScript workers|.worker.js|application/javascript|:heavy_check_mark:
 
+## CORS
+
+With the exception of the transaction metadata endpoint, the static Web SDK assets do not interact with CORS, because only "simple" requests are made, i.e. GET, no credentials, no request payload.
+
+Our recommendation is that you do not set, add, update or remove any CORS headers for any endpoint that the Web SDK directly interacts with, including the metadata endpoint. Any headers from the iProov API, CDN, or your own service location that serves up assets should be transparently passed through. The metadata endpoint that is called before a transaction requires a preflight check, and the platform responds with specific CORS headers to avoid insecure blanket configurations, such as setting the ACAO header to * for all requests.
+
+If your server configuration deviates from this, it may result in misconfiguration that prevents the Web SDK from working properly. It may be the case that there is an overly permissive configuration that applies to both your application's assets as well as any reverse proxy configuration. If you suspect this is the case, please get in touch with us at support@iproov.com and we can help - we love talking about CORS!
+
+Read more about CORS here: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
+
 ## Compression
 
 If you serve these files yourself, it's possible and highly recommended to switch on GZip compression.
