@@ -11,6 +11,18 @@ We build a UMD formatted bundle with Webpack and expose two entrypoints:
 
 External dependencies such as web workers, WebAssembly files, CSS, fonts and images are loaded in parallel, on demand.
 
+Inside your frontend JS that's using a modern bundler (Webpack, Parcel, Rollup et al), you can import the full component like so:
+
+```js
+import { iProovMe } from "@iproov/web"
+```
+
+Or just the support component like so:
+
+```js
+import { iProovSupport } from "@iproov/web/iProovSupport"
+```
+
 To learn more about serving external dependencies, see [Serving Assets](Serving-Assets-And-CORS).
 
 We're looking forward to Webpack 5 support in the future, which will add module style exports, and will make it easier to tree-shake from UMD builds for customers who haven't upgraded their builds to using ESM yet.
