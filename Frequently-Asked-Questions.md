@@ -2,7 +2,7 @@
 
 We know that SDK size impact is an important factor, and we continue to do everything we can to pack iProov's advanced technologies into as small a payload as possible. We get asked this question quite a bit, and it's a hard one to answer.
 
-**The short answer**: as of version 3.0, we supply all of iProov's dependencies in a single bundle which is 1.4MB gzipped. This includes WebAssembly files and all required code dependencies.
+**The short answer**: as of version 3.0, we supply all of iProov's dependencies in a single bundle which is 1.4MB gzipped. This includes WebAssembly files and all required code dependencies. From 3.1, see the more comprehensive [Package Size](Package-Size) article.
 
 **The long answer:** When including the iProov Web SDK into your project there are 2 options available to you. One being through a script tag into your web page or alternatively using NPM and bundling the SDK into your project which is the recommended way of integrating to achieve the smallest size possible.
 
