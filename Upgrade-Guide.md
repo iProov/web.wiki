@@ -5,7 +5,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 ### Assets and CDN
 
 * `assets_url`:
-  * For beta versions, you will need to self-host assets until 3.1.0 is generally available.
+  * For beta versions, you will need to [self-host assets](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS#hosting-iproov-web-sdk-assets) until 3.1.0 is generally available.
   * If you have specified an assets_url, you will need to remove the `/assets` suffix from the URL, i.e.: `https://mycdnproxy.com/assets` becomes `https://mycdnproxy.com`
 
 ## Upgrading from v2.2.x to v3.0.x
