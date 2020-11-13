@@ -1,3 +1,5 @@
+**Target version: 3.1**
+
 An example of implementing the `multiple_cameras` event. See https://github.com/iProov/web#-events for more details.
 
 ```html
