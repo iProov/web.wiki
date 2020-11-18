@@ -8,7 +8,7 @@ Until that time, we can offer a tiered-browser approach to CSP, as Safari behave
 
 ### Recommended Configuration Additions
 
-In order for us to support our customers deploying CSP, we advise the below as a starting point:
+In order for us to support our customers deploying CSP, we advise the below as a starting point, combining the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1-beta.3`. If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
 
 ### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
 ```
