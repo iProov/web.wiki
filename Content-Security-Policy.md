@@ -1,0 +1,43 @@
+*Target SDK Version: 3.1+*
+
+iProov has been asked to provide guidance to certain customers around the deployment of CSP. Prior to version 3.1, we have required `unsafe-eval`, but this is something that we have avoided from 3.1.0 onwards. As we rely on using WebAssembly, and [to date browser vendors and working groups not converged on this technology with regard to CSP](https://github.com/WebAssembly/content-security-policy/blob/master/proposals/CSP.md#behavior-of-current-implementations), it's complicated.
+
+There are currently proposals in motion to add a specific exception for WASM, while continuing to block eval in JavaScript, which should allow us to provide a single recommendation that would apply to all modern browsers once universally available.
+
+Until that time, we can offer a tiered-browser approach to CSP, as Safari behaves differently from others.
+
+### Recommended Configuration Additions
+
+In order for us to support our customers deploying CSP, we advise the below as a starting point:
+
+### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
+```
+default-src 'self' https: *.secure.iproov.me
+font-src 'self'
+script-src https: blob: *.secure.iproov.me;
+style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https: *.secure.iproov.me;
+connect-src https: wss: *.secure.iproov.me
+```
+
+### B-Grade (Safari)
+```
+default-src 'self' https: *.secure.iproov.me
+font-src 'self'
+script-src https: blob: *.secure.iproov.me 'unsafe-eval';
+style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https: *.secure.iproov.me
+child-src blob:;
+connect-src https: wss: *.secure.iproov.me
+```
+
+Note that:
+* This advice is relevant to Web SDK 3.1.0 GA.
+* There is no one-size-fits-all CSP template.
+* These requirements will change according to how the Web SDK is integrated into your web app.
+
+#### Known issues
+* As of November 2020, there is a single CSP exception that is emitted from our web component wrapper if unsafe-inline is not specified within script-src. This can be safely ignored.
+* As of November 2020, `script-src unsafe-eval` is required in Safari for the correct operation of any WebAssembly module.
+
+iProov's ultimate goal is to ensure that our SDK requires minimal content security modification beyond allowlisting the base (streaming) and asset URLs.
