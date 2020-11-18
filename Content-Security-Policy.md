@@ -12,23 +12,23 @@ In order for us to support our customers deploying CSP, we advise the below as a
 
 ### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
 ```
-default-src 'self' https: *.secure.iproov.me
-font-src 'self'
+default-src 'self' https: *.secure.iproov.me;
+font-src 'self';
 script-src https: blob: *.secure.iproov.me;
 style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
 worker-src blob: https: *.secure.iproov.me;
-connect-src https: wss: *.secure.iproov.me
+connect-src https: wss: *.secure.iproov.me;
 ```
 
 ### B-Grade (Safari)
 ```
-default-src 'self' https: *.secure.iproov.me
-font-src 'self'
+default-src 'self' https: *.secure.iproov.me;
+font-src 'self';
 script-src https: blob: *.secure.iproov.me 'unsafe-eval';
 style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https: *.secure.iproov.me
+worker-src blob: https: *.secure.iproov.me;
 child-src blob:;
-connect-src https: wss: *.secure.iproov.me
+connect-src https: wss: *.secure.iproov.me;
 ```
 
 Note that:
