@@ -1,4 +1,4 @@
-*Target SDK Version: 3.1+*
+**Target SDK Version: 3.1+**
 
 iProov has been asked to provide guidance to certain customers around the deployment of CSP. Prior to version 3.1, we have required `unsafe-eval`, but this is something that we have avoided from 3.1.0 onwards. As we rely on using WebAssembly, and [to date browser vendors and working groups not converged on this technology with regard to CSP](https://github.com/WebAssembly/content-security-policy/blob/master/proposals/CSP.md#behavior-of-current-implementations), it's complicated.
 
