@@ -8,25 +8,29 @@ Until that time, we can offer a tiered-browser approach to CSP, as Safari behave
 
 ### Recommended Configuration Additions
 
-In order for us to support our customers deploying CSP, we advise the below as a starting point, combining the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1-beta.3`. If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
+In order for us to support our customers deploying CSP, we advise the below configurations as a starting point.
+
+* Combine the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1-beta.3`.
+* If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
+* If you set custom `base_url` or `assets_url` settings, then `cdn.iproov.app` and `*.secure.iproov.me` will need to be interchanged as appropriate.
 
 ### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
 ```
-default-src 'self' https: *.secure.iproov.me;
+default-src 'self' https: cdn.iproov.app;
 font-src 'self';
-script-src https: blob: *.secure.iproov.me;
-style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https: *.secure.iproov.me;
+script-src https: blob: cdn.iproov.app;
+style-src https: cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https: cdn.iproov.app;
 connect-src https: wss: *.secure.iproov.me;
 ```
 
 ### B-Grade (Safari)
 ```
-default-src 'self' https: *.secure.iproov.me;
+default-src 'self' https: cdn.iproov.app;
 font-src 'self';
-script-src https: blob: *.secure.iproov.me 'unsafe-eval';
-style-src https: *.secure.iproov.me 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https: *.secure.iproov.me;
+script-src https: blob: cdn.iproov.app 'unsafe-eval';
+style-src https: cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https: cdn.iproov.app;
 child-src blob:;
 connect-src https: wss: *.secure.iproov.me;
 ```
