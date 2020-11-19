@@ -10,9 +10,9 @@ Until that time, we can offer a tiered-browser approach to CSP, as Safari behave
 
 In order for us to support our customers deploying CSP, we advise the below configurations as a starting point.
 
-* Combine the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1-beta.3`.
+* If you set custom `base_url` or `assets_url` settings, then `*.secure.iproov.me` and `cdn.iproov.app` will need to be interchanged respectively.
+* Combine the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1.0-beta.3`.
 * If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
-* If you set custom `base_url` or `assets_url` settings, then `cdn.iproov.app` and `*.secure.iproov.me` will need to be interchanged as appropriate.
 
 ### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
 ```
@@ -39,6 +39,9 @@ Note that:
 * This advice is relevant to Web SDK 3.1.0 GA.
 * There is no one-size-fits-all CSP template.
 * These requirements will change according to how the Web SDK is integrated into your web app.
+
+#### Why do you require a nonce or unsafe-inline for style-src?
+We deliver a small payload of inline CSS to ensure `<iproov-me>`  won't cause a FOUC before, during or after it loads into the DOM. It is more convenient for all if the component self-manages its critical render path; in this way, no configuration is needed from the integration team.
 
 #### Known issues
 * As of November 2020, there is a single CSP exception that is emitted from our web component wrapper if unsafe-inline is not specified within script-src. This can be safely ignored.
