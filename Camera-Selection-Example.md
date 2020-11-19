@@ -16,7 +16,7 @@ const element = document.createElement("iproov-me");
 element.setAttribute("token", "***YOUR_TOKEN_HERE***");
 element.setAttribute("enable_camera_selector", true); // IMPORTANT!
 
-const multipleCameras = (event) => {
+function onMultipleCameras(event) {
   // only show the iproov container when we have a device id
   const iProov = document.getElementById("iproov-container");
   iProov.style.display = "none";
@@ -31,12 +31,12 @@ const multipleCameras = (event) => {
     const listItem = document.createElement("li");
     listItem.dataset.deviceId = device.deviceId;
     listItem.textContent = device.label;
-    // hidden input which contains the selected deviceId read by the iproov component and is required
-    const iProovDeviceID = document.querySelector(".iproov-device-id");
+    // mandatory hidden input which contains the selected deviceId read by the iProov component
+    const iProovDeviceId = document.querySelector(".iproov-device-id");
     listItem.addEventListener("click", event => {
       const el = event.target;
       const { deviceId } = el.dataset;
-      iProovDeviceID.value = deviceId;
+      iProovDeviceId.value = deviceId;
       iProov.style.display = "block";
     })
     target.insertAdjacentElement("afterbegin", listItem);
@@ -45,7 +45,7 @@ const multipleCameras = (event) => {
   // show the camera selection when ready
   container.style.display = "block";
 }
-element.addEventListener("multiple_cameras", multipleCameras);
+element.addEventListener("multiple_cameras", onMultipleCameras);
 
 document.getElementById("iproov-container").appendChild(element);
 ```
