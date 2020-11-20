@@ -11,6 +11,7 @@ Until that time, we can offer a tiered-browser approach to CSP, as Safari behave
 In order for us to support our customers deploying CSP, we advise the below configurations as a starting point.
 
 * If you set custom `base_url` or `assets_url` settings, then `*.secure.iproov.me` and `cdn.iproov.app` will need to be interchanged respectively.
+* If you serve Web SDK assets from the same origin, then workers shall be instantiated directly. Otherwise the cross-origin Worker pattern is used, which requires `blob:` in `worker-src` and `child-src` as appropriate.
 * Combine the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1.0-beta.3`.
 * If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
 
@@ -31,7 +32,7 @@ font-src 'self';
 script-src https: blob: cdn.iproov.app 'unsafe-eval';
 style-src https: cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
 worker-src blob: https: cdn.iproov.app;
-child-src blob:;
+child-src blob: https: cdn.iproov.app;
 connect-src https: wss: *.secure.iproov.me;
 ```
 
