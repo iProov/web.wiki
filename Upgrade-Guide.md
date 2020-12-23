@@ -4,6 +4,10 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ### Assets and CDN
 
+* The `iProovSupport` checker:
+  * In 3.1.0, we ship a separate entrypoint which contains `iProovSupport` only. This has virtually no size impact on your page, meaning you can split your JavaScript payload to only load the full iProov Web SDK when you need it. This saves precious bytes.
+  * This means that using a module bundler like Webpack, you can now `import { iProovSupport } from "@iproov/web/iProovSupport"`
+  * Script tag integrations can still access `window.IProov.IProovSupport` for the time being.
 * `assets_url`:
   * If you have specified an assets_url, you will need to remove the `/assets` suffix from the URL, i.e.: `https://mycdnproxy.com/assets` becomes `https://mycdnproxy.com`
   * In production we recommend you to [self-host assets](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS#hosting-iproov-web-sdk-assets).
