@@ -2,19 +2,25 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ## Upgrading from v3.0.x to v3.1.x
 
-### Assets and CDN
-
+### Support Checker
 * The `iProovSupport` checker:
   * In 3.1.0, we ship a separate entrypoint which contains `iProovSupport` only. This has virtually no size impact on your page, meaning you can split your JavaScript payload to only load the full iProov Web SDK when you need it. This saves precious bytes.
   * This means that using a module bundler like Webpack, you can now `import { iProovSupport } from "@iproov/web/iProovSupport"`
   * Script tag integrations can still access `window.IProov.IProovSupport` for the time being.
+
+### Assets and CDN
+
 * `assets_url`:
   * If you have specified an assets_url, you will need to remove the `/assets` suffix from the URL, i.e.: `https://mycdnproxy.com/assets` becomes `https://mycdnproxy.com`
   * In production we recommend you to [self-host assets](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS#hosting-iproov-web-sdk-assets).
-* Internationalisation:
+
+### i18n / Multilang
+* Language strings:
    * Some strings have been renamed, redundant ones have been removed and others added. Review your language strings and compare to `iproov-en.json`.
 * `streaming` and `streamed` events:
   * Our `streamed` event now reflects our documentation. If you were previously relying on this to do something in your app's UI, simply change it to `streaming`. The payload remains identical.
+
+### Webviews, PWAs, etc
 * Progressive Web Apps, Webview Apps and Native Bridge
   * iOS 14.3 now supports Webview based apps that implement `WKWebView`, which means that we can now bring you iProov Web on popular iOS alternative browsers such as Chrome, Edge, Firefox and Brave, _without the use of Native Bridge_. For the time being, these are the only WKWebview browsers which appear to work well, so we need to allowlist these in our support checker pending further review.
   * Android and iOS Native Bridge are still available for consumption, and we'll continue developing and improving the crossover product as it still delivers a great boost for integrators already building webview based apps, especially for lower end devices where native performance is needed.
