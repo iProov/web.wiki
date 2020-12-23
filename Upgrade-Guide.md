@@ -16,6 +16,8 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ### Assets and CDN
 
+_NB: For integrators upgrading straight from 2.x to 3.1.x, please skip straight to the 3.1.x assets section - this section can be skipped._
+
 Apart from fonts, usage of the CDN is no longer necessary to load our dependencies. Fonts are still loaded through the CDN for the best browser performance and to avoid blocking downloads. This method also avoids penalising integrations that override any fonts in our default interface.
 
 ### Customisation
