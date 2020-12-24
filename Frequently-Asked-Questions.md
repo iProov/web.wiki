@@ -2,35 +2,16 @@
 
 We know that SDK size impact is an important factor, and we continue to do everything we can to pack iProov's advanced technologies into as small a payload as possible. We get asked this question quite a bit, and it's a hard one to answer.
 
-**The short answer**: as of version 3.0, we supply all of iProov's dependencies in a single bundle which is 1.4MB gzipped. This includes WebAssembly files and all required code dependencies. From 3.1, see the more comprehensive [Package Size](Package-Size) article.
+**The short answer**: as of version 3.1.0, a typical user should expect to use around 2MB of bandwidth on their first page visit to load 4.9MB of resources thanks to gzip compression.
 
-**The long answer:** When including the iProov Web SDK into your project there are 2 options available to you. One being through a script tag into your web page or alternatively using NPM and bundling the SDK into your project which is the recommended way of integrating to achieve the smallest size possible.
+**The long answer:**
 
-When using the script tag integration the gzipped file will be downloaded and then cached in the browser.
+We ship two entrypoints as of 3.1.0: an `iProovSupport` entrypoint which is 16kB of JS to determine whether a user's browser is supported. This can be included in your app's main bundle to decide whether the main entrypoint, `iProovMe.js` needs to be downloaded for later navigation.
 
-When including the SDK with NPM assessing the size impact is more complicated. Dependencies are shared between your project and the SDK if any are matched which will lower the size impact of adding iProov to your bundle. The iProov Web SDK currently has the following dependencies:
+As part of `iProovMe.js` we download additional workers and assets in order to provide the user experience. This includes WebAssembly, Tensorflow models and other binaries used in feature detection. Despite their relatively large size, we use Tensorflow and Blazeface because web browsers don't support a common native feature detector that performs well enough.
 
-```
-    "@mattiasbuelens/web-streams-adapter": "^0.1.0-alpha.3",
-    "@tensorflow-models/blazeface": "^0.0.5",
-    "@tensorflow/tfjs-backend-wasm": "^1.7.4",
-    "@tensorflow/tfjs-converter": "^1.7.4",
-    "@tensorflow/tfjs-core": "^1.7.4",
-    "@tensorflow/tfjs": "^1.7.4",
-    "@tweenjs/tween.js": "^18",
-    "@webcomponents/webcomponentsjs": "^2.4.3",
-    "core-js": "^3.6.5",
-    "events": "^3.0.0",
-    "regenerator-runtime": "^0.13.7",
-    "screenfull": "^5.0.2",
-    "seedrandom": "~2.4.3",
-    "socket.io-client": "^2.2.0",
-    "three-full": "^28.0.2",
-    "ua-parser-js": "^0.7.20",
-    "web-component": "^1.0.25",
-    "web-streams-polyfill": "^2.1.1"
-```
+In addition, we minify and obfuscate our source code for commercial reasons. This adds a small penalty to the file size, but gzip largely negates that penalty.
 
-_These calculations were performed in September 2020 and are correct as of iProov Web SDK 3.0.1._
+It is worth noting that while the package size may be in excess of 5MB, not all assets are downloaded, and provided they are delivered with compression using the correct headers, we use as many techniques as we can to spare user bandwidth and keep things snappy, although we're always trying to improve that.
 
-This is achieved with a concept called "Tree Shaking" which for example should your app already use `@tensorflow/tfjs-core` (or another library which depends on `@tensorflow/tfjs-core`), the size impact that the SDK will have on your app will be lowered, becauses that module will be shared between your app and the iProov Web SDK when bundled using any ESM builder such as Webpack, Parcel or Rollup. More information about tree shaking can be found here: [https://bitsofco.de/what-is-tree-shaking/](https://bitsofco.de/what-is-tree-shaking/)
+For further reading, see the more comprehensive [Package Size](Package-Size) article.
