@@ -12,7 +12,7 @@ These affected versions don't support the device sensors we need, even if you gr
 
 ### Integration
 
-**Step 1: Bind and respond to the `iframe_handover` event**
+**Step 1: Bind and respond to the `iframe_bridge` event**
 
 The following properties are exposed in `event.detail`:
 
@@ -20,6 +20,7 @@ The following properties are exposed in `event.detail`:
 | ------------ | -------- | -------- | ------------------------------------------------------------------------------------------------ |
 | sdk          | string[] | Optional | Array of chunk(s) containing your production Web SDK's iProovMe.js file. Falls back to JsDelivr. |
 | title        | string   | Required | The new tab's document title, in a language of your choice                                       |
+| lang         | string   | Required | BCP47 compliant language string                                                                  |
 | bodyTemplate | string   | Optional | The document body HTML which must contain an element with the ID of `iproov-container`           |
 | criticalCSS  | string   | Optional | Any critical CSS to display while loading the new page                                           |
 | css          | string[] | Optional | Array of any secondary CSS files that you wish to load                                           |
@@ -28,8 +29,9 @@ The following properties are exposed in `event.detail`:
 See the example:
 
 ```javascript
-const iframeHandoverYield = (event) => {
+const iframeBridgeYield = (event) => {
   Object.assign(event.detail, {
+    lang: "en",
     title: "iProov - iFrame Bridge",
     bodyTemplate: `
 <main role="main">
@@ -44,21 +46,22 @@ const iframeHandoverYield = (event) => {
   })
 }
 
-iProovComponent.addEventListener("iframe_handover", iframeHandoverYield)
+iProovComponent.addEventListener("iframe_bridge", iframeBridgeYield)
 ```
 
-**Step 2: Optionally, specify the `iframe_handover_button` slot.**
+**Step 2: Optionally, specify the `iframe_bridge_button` and `iframe_bridge_prompt` slots.**
 
-This slot will be displayed if the Web SDK detects it's been instantiated on a webpage inside an iframe on iOS.
+These slots are displayed if the Web SDK detects it's been instantiated on a webpage inside an iframe on iOS.
 Note that the SDK does not check the version as we don't know when any bugfix to enable Liveness sensors will be released.
 
-Here is the default markup:
+Here is the default markup (label codes internationalised):
 
 ```html
-<slot name="iframe_handover_button">
-  <button role="button" type="button" aria-label="Click to open new window" tabindex="1" class="iproov-lang-heading">
-    Begin in new window
-  </button>
+<slot name="iframe_bridge_title">
+  <h3 class="iproov-lang-heading">iframe_bridge_title</h3>
+</slot>
+<slot name="iframe_bridge_button">
+  <button role="button" type="button" tabindex="1" class="iproov-lang-heading">iframe_bridge_button</button>
 </slot>
 ```
 
