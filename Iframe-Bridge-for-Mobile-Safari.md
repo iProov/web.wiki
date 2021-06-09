@@ -85,3 +85,8 @@ These events will run their callback in _both_ the Iframe Bridge _and_ host fram
 - `progress`
 
 In all above cases, the events _may_ dispatch in both contexts. Keep this in mind for analytics and tracking.
+
+### Support Checker
+
+`IProovSupport.check` returns a `flags` object. The presence of `requires_iframe_bridge` in `flags` will indicate that
+Iframe Bridge will be used if a user proceeds. No further tests are made on the host window if this is detected.
