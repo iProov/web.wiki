@@ -1,4 +1,4 @@
-**Target version: 3.1**
+**Minimum version: 3.1**
 
 An example of implementing the `multiple_cameras` event to hardcode a known device ID. Useful if you are orchestrating multiple steps with a previous step that may scan a document, for example.
 
