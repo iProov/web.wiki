@@ -18,4 +18,4 @@ For further reading, see the more comprehensive [Package Size](Package-Size) art
 
 # Can we disable the message "Press Esc to exit full screen"?
 
-"Press ESC to exit fullscreen" is a browser functionality and it is there to prevent users from phishing attacks. 
+"Press ESC to exit fullscreen" is a browser functionality and it is there to prevent users from phishing attacks, hence it cannot be disabled. 
