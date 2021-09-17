@@ -15,3 +15,7 @@ In addition, we minify and obfuscate our source code for commercial reasons. Thi
 It is worth noting that while the package size may be in excess of 5MB, not all assets are downloaded, and provided they are delivered with compression using the correct headers, we use as many techniques as we can to spare user bandwidth and keep things snappy, although we're always trying to improve that.
 
 For further reading, see the more comprehensive [Package Size](Package-Size) article.
+
+# Can we disable the message "Press Esc to exit full screen"?
+
+"Press ESC to exit fullscreen" is a browser functionality and it is there to prevent users from phishing attacks. 
