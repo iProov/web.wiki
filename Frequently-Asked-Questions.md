@@ -19,3 +19,15 @@ For further reading, see the more comprehensive [Package Size](Package-Size) art
 # Can we disable the message "Press Esc to exit full screen"?
 
 "Press ESC to exit fullscreen" is a browser functionality and it is there to prevent users from phishing attacks, hence it cannot be disabled. 
+
+# Can I customise my webview app's userAgent?
+
+Yes, as long as the user agent is well formed.
+
+❌ **Not valid:**
+  - `Web3/CryptoWallet (i5.g.6)`
+
+✅ **Valid:**
+  - `Mozilla/5.0 (iPhone; CPU iPhone OS 5_1 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3`
+  - `Mozilla/5.0 (iPhone; CPU iPhone OS 5_1 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3 Web3/CryptoWallet (i5.g.6)`
+  - `Web3/CryptoWallet (i5.g.6) Mozilla/5.0 (iPhone; CPU iPhone OS 5_1 like Mac OS X) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3`
