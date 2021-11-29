@@ -1,5 +1,18 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+## Upgrading from v3.2.x to v3.3.x
+
+We don't require any integration changes between these versions.
+
+## Upgrading from v3.1.x to v3.2.x
+
+You'll need to implement the following language strings, if desired:
+
+  * `error_network` - error code emitted if we don't receive a response from our backend in time
+
+Rename:
+  * `user_timeout` to `failure_user_timeout` in the failed event
+
 ## Upgrading from v3.0.x to v3.1.x
 
 ### Support Checker
