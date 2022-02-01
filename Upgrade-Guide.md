@@ -1,5 +1,21 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+## Upgrading from v3.3.x to v3.4.x
+
+  - **Language strings for the `ready` slot and event**:
+    - `iproov_ready_title` to allow internationalisation of "Ready to iProov" on the ready callback
+    - `iproov_ready_button` to allow internationalisation of "Scan face" for the ready callback button
+  - **Language strings for error messages** - if your integration customises language strings, we advise you to update those strings to implement the new message format described below:
+    - **Error messaging** and **language** - We have increased the level of detail, see `iproov-en.json` for the new strings:
+    - When the SDK runs any of the following callbacks: `error`, `cancelled`, `interrupted`, `permission_denied`, `no_camera` or `unsupported`:
+      - The language string mapping to the `feedback` event property is now displayed as the heading.
+      - A new language string has been added for each `feedback` code, suffixed with `_message`.
+      - Example: `error_no_camera` is the heading term, defaulting to "We couldn't find a camera connected to your device"
+      - Example: `error_no_camera_message` is the text term displayed beneath the heading, defaulting to "A camera must be available to use iProov"
+   - If your integration specifies language strings but doesn't implement the new `_message` suffix, then we fall back to the old behaviour:
+      - Heading using the "error" language term, and text using the corresponding feedback code's language term.
+
+
 ## Upgrading from v3.2.x to v3.3.x
 
 We don't require any integration changes between these versions.
