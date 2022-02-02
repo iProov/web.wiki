@@ -4,7 +4,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 We have changed the order that events fire:
 
-  - If enable_camera_selector is enabled, the `multiple_cameras` event now runs _before_ `ready` and runs only once.
+  - If `enable_camera_selector` is set, the `multiple_cameras` event now runs _before_ `ready` and runs only once.
 
 In Liveness, we've introduced another error code to help distinguish "invalid or non-existent sensor data" from "permission denied":
 
