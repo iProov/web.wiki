@@ -2,6 +2,16 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ## Upgrading from v3.3.x to v3.4.x
 
+We have changed the order that events fire:
+
+  - If enable_camera_selector is enabled, the `multiple_cameras` event now runs _before_ `ready` and runs only once.
+
+In Liveness, we've introduced another error code to help distinguish "invalid or non-existent sensor data" from "permission denied":
+
+  - Added `error_device_motion_denied` feedback code and language string, along with `error_device_motion_denied_message` language string.
+
+There have been some changes to how we message errors, and we have added some new language strings:
+
   - **Language strings for the `ready` slot and event**:
     - `iproov_ready_title` to allow internationalisation of "Ready to iProov" on the ready callback
     - `iproov_ready_button` to allow internationalisation of "Scan face" for the ready callback button
@@ -15,6 +25,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
    - If your integration specifies language strings but doesn't implement the new `_message` suffix, then we fall back to the old behaviour:
       - Heading using the "error" language term, and text using the corresponding feedback code's language term.
 
+Please see the [iproov-en.json base file](https://github.com/iProov/web/blob/v3.4.0/iproov-en.json) as shipped in 3.4.0 for a full and comprehensive reference of all language strings.
 
 ## Upgrading from v3.2.x to v3.3.x
 
