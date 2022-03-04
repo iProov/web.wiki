@@ -2,8 +2,7 @@ Integrating with React is pretty straight forward. First of all, include the `@i
 
 ```javascript
 import React, { Component } from 'react';
-
-require('@iproov/web'); // includes the @iproov/web client into your app
+import "@iproov/web" // includes the @iproov/web client into your app
 
 class App extends Component {
   render() {
