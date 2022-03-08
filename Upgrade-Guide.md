@@ -1,5 +1,15 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+## Upgrading from v3.4.0 to v3.5.x
+
+**Event notice:**
+
+We now exit the SDK with the `integration_unloaded` error message if it is unloaded from the DOM before the user has completed. This will mean that the SDK will emit an `error` event this feedback code if the user doesn't start a transaction and the component is unloaded, or if your own integration unloads the web component before the user completes due to implementing your own timeout logic.
+
+**Deprecation:**
+
+If you are customising colors, please rename `footer_text_color` to `prompt_text_color`.
+
 ## Upgrading from v3.3.x to v3.4.x
 
 We have changed the order that events fire:
