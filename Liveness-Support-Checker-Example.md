@@ -1,9 +1,8 @@
 Below is how to check that a device is capable of running a Liveness transaction on a given webpage:
 
 ```js
-const checker = new IProovSupport({
+const checker = new IProovSupport(console, {
   assuranceType: "liveness",
-  logger: console,
 })
 
 const { supported, granted, tests } = await checker.check({ emit: false })
