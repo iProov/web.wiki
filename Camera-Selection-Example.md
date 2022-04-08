@@ -9,7 +9,7 @@ The slot will be visible at the ready event, until a streaming or error event is
 See https://github.com/iProov/web#-events for more details.
 
 ```html
-<div id="multiple-cameras" slot="multiple_cameras">
+<div id="multiple-cameras" slot="camera_selector">
   <select class="iproov-camera-selector hidden"></select>
 </div>
 ```
