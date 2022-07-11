@@ -1,5 +1,23 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+## Upgrading from v3.5.x to v3.6.*
+ 
+### Color Options
+ 
+To ensure the Web SDK is WCAG 2.1 AA compliant out of the box, we have changed the default colors (see [CHANGELOG.md](https://github.com/iProov/web/blob/master/CHANGELOG.md#30062022-360) for list).
+ 
+If you wish to still use the previous colors, you can implement the same as below. Please note, that these colours aren't WCAG 2.1 AA compliant.
+ 
+```html
+<iproov-me 
+token="YOUR_TOKEN" 
+not_ready_tint_color="#f5a623" 
+ready_tint_color="#01bf46" 
+gpa_not_ready_overlay_stroke_color="#f5a623" 
+gpa_ready_overlay_stroke_color="#01bf46">
+</iproov-me>
+```
+
 ## Upgrading from v3.4.0 to v3.5.x
 
 **Event notice:**
