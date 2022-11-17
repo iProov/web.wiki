@@ -1,5 +1,202 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v3.6.x to v4.0.0
+
+## Known Issues
+
+Occasional single frame flickers on devices that can support high FPS mode
+
+[See the full list of known issues here](https://github.com/iProov/web#known-issues).
+
+## Events
+
+The main flow of events has not been changed in `4.0.0` except for the removal of `interrupted`, the only change that needs to be made is to switch the handlers logic over to the `cancelled` event.
+ 
+## Options
+
+With a brand new UI, there has been a large amount of UI, Language strings and Color option changes. You can view the [full list of removals, additions and changes here](https://github.com/iProov/web/blob/master/CHANGELOG.md#08072022-361).
+
+We've also added two new filters: `clear` and `blur`.
+
+## Native SDK
+
+The schema for Native SDK integrations has been updated. Here are a couple of examples of the new schema:
+
+Example 1:
+```
+	{\"filter\":{\"type\":\"line_drawing\",\"style\":\"shaded\"},\"prompt_text_color\":\"#98049B\"}",
+```
+Example 2:
+```
+	{\"filter\":{\"style\":\"vibrant\"},\"title\":\"NB Test\"}",
+```
+
+For more information, please refer to the following documentation for [iOS](https://github.com/iProov/ios#-options) and [Android](https://github.com/iProov/android#-options)
+
+### Version Comparison Table
+| Web SDK v3.6.1 | Web SDK v4.0.0 |
+| ------------------- | ----------- |
+| **Options** |
+| network_timeout | network_timeout |
+| base_url | base_url |
+| assets_url | assets_url |
+| logo | logo |
+| close_button | close_button |
+| custom_title | custom_title |
+| aria_live | aria_live |
+| filter | filter (added `clear` and `blur`) |
+| floating_prompt_rounded_corners | `prompt_rounded_corners`  |
+| enable_floating_prompt | `removed` |
+| csp_nonce | csp_nonce |
+| allow_landscape | allow_landscape |
+| show_countdown | show_countdown |
+| enable_camera_selector | enable_camera_selector |
+| debug | debug |
+| kiosk_mode | kiosk_mode |
+| **Color Options (when kiosk mode is disabled)** |
+| background_color | `removed` |
+| header_background_color | `removed` |
+| header_text_color | `removed` |
+| line_color | `removed` |
+| loading_tint_color | `removed` |
+| no_face_found_color | `removed` |
+| not_ready_tint_color | `removed` |
+| oval_scanning_color | `removed` |
+| ready_tint_color | `removed` |
+| footer_background_color | footer_background_color |
+| footer_text_color | footer_text_color |
+| progress_bar_color | progress_bar_color |
+| loading_tint_color | loading_tint_color |
+| gpa_not_ready_overlay_stroke_color | `removed` |
+| gpa_ready_overlay_stroke_color | `removed` |
+| gpa_not_ready_floating_prompt_background_color | `removed` |
+| gpa_ready_floating_prompt_background_color | `removed` |
+| liveness_tint_color | `removed` |
+| liveness_scanning_tint_color | `removed` |
+| liveness_overlay_stroke_color | `removed` |
+| liveness_floating_prompt_background_color | prompt_background_color |
+| n/a | liveness_oval_stroke_color |
+| n/a | liveness_completed_oval_stroke_color |
+
+## User Feedback Codes
+
+Several new user feedback codes were added to provide more granular instructions to users on failures. You can find the [full list of available language strings here](https://github.com/iProov/web/blob/master/iproov-en.json). 
+- `misaligned_face`
+- `eyes_closed`
+- `face_too_far`
+- `face_too_close`
+- `sunglasses`
+- `obscured_face`
+
+`ambiguous_outcome` has been replaced with `unknown` which translates to `Try Again`.
+
+### Version Comparison Table
+| Web SDK v3.6.1 | Web SDK v4.0.0 |
+| ------------------- | ----------- |
+| camera_next_button_aria | camera_next_button_aria |
+| camera_next_loader_aria | `removed` |
+| client_camera | client_camera |
+| client_error | client_error |
+| close_button_aria | close_button_aria |
+| enrol | `removed` |
+| error | error |
+| error_asset_fetch | error_asset_fetch |
+| error_asset_fetch_message | error_asset_fetch_message |
+| error_camera | error_camera |
+| error_camera_message | error_camera_message |
+| error_camera_in_use | error_camera_in_use |
+| error_camera_in_use_message | error_camera_in_use_message |
+| error_camera_not_supported | error_camera_not_supported |
+| error_camera_not_supported_message | error_camera_not_supported_message |
+| error_camera_permission_denied | error_camera_permission_denied |
+| error_camera_permission_denied_message | error_camera_permission_denied_message |
+| error_device_motion_denied | error_device_motion_denied |
+| error_device_motion_denied_message | error_device_motion_denied_message |
+| error_device_motion_unsupported | error_device_motion_unsupported |
+| error_device_motion_unsupported_message | error_device_motion_unsupported_message |
+| error_fullscreen_change | error_fullscreen_change |
+| error_fullscreen_change_message | error_fullscreen_change_message |
+| integration_unloaded | error_integration_unloaded |
+| error_invalid_token | error_invalid_token |
+| error_invalid_token_message | error_invalid_token_message |
+| error_network | error_network |
+| error_network_message | error_network_message |
+| error_no_camera | error_no_camera |
+| error_no_camera_message | error_no_camera_message |
+| error_no_face_found | error_no_face_found |
+| error_no_face_found_message | error_no_face_found_message |
+| error_not_supported | error_not_supported |
+| error_not_supported_message | error_not_supported_message |
+| error_server | error_server |
+| error_server_message | error_server_message |
+| error_token_timeout | error_token_timeout |
+| error_token_timeout_message | error_token_timeout_message |
+| error_too_many_requests | error_too_many_requests |
+| error_too_many_requests_message | error_too_many_requests_message |
+| error_transaction_cancelled | error_transaction_cancelled |
+| failed | failed |
+| failure_ufc_open_eyes | failure_eyes_closed |
+| failure_ufc_move_away | failure_face_too_close |
+| failure_ufc_move_closer | failure_face_too_far |
+| failure_ambiguous_outcome | failure_unknown |
+| failure_lighting_backlit | `removed` |
+| failure_lighting_face_too_bright | `removed` |
+| failure_lighting_flash_reflection_too_low | `removed` |
+| failure_lighting_too_dark | `removed` |
+| failure_motion_too_much_mouth_movement | `removed` |
+| failure_motion_too_much_movement | failure_too_much_movement |
+| failure_user_timeout | failure_user_timeout |
+| failure_ufc_unknown | failure_unknown |
+| failure_ufc_keep_still | `removed` |
+| failure_ufc_too_bright | failure_too_bright |
+| failure_ufc_too_dark | failure_too_dark |
+| failure_ufc_line_up_face | failure_misaligned_face |
+| `n/a` | failure_network_problem |
+| `n/a` | failure_not_supported |
+| failure_ufc_sunglasses | failure_sunglasses |
+| failure_ufc_obscured_face | failure_obscured_face |
+| iframe_bridge_title | iframe_bridge_title |
+| iframe_bridge_button | iframe_bridge_button |
+| iproov_ready_title | iproov_ready_button |
+| iproov_ready_button | iproov_ready_title |
+| iproov_success | iproov_success |
+| label_camera_selector | label_camera_selector |
+| `n/a` | label_secured_by_iproov_aria |
+| language_file | language_file |
+| logo_aria | logo_aria |
+| passed | passed |
+| progress_assessing_genuine_presence | progress_assessing_genuine_presence |
+| progress_assessing_liveness | progress_assessing_liveness |
+| progress_confirming_identity | progress_confirming_identity |
+| progress_creating_identity | progress_creating_identity |
+| progress_finding_face | progress_finding_face |
+| progress_identifying_face | progress_identifying_face |
+| progress_loading | progress_loading |
+| progress_streaming | progress_streaming |
+| prompt_align_face_accessibility | prompt_align_face_accessibility |
+| prompt_align_face_accessibility_desktop | prompt_align_face_accessibility_desktop |
+| prompt_connecting | prompt_connecting |
+| prompt_genuine_presence_align_face | prompt_genuine_presence_align_face |
+| prompt_kiosk_align_face | prompt_kiosk_align_face |
+| prompt_kiosk_keep_still | prompt_kiosk_keep_still |
+| prompt_liveness_align_face | prompt_liveness_align_face |
+| prompt_liveness_no_target | prompt_liveness_no_target |
+| prompt_liveness_scan_completed | prompt_liveness_scan_completed |
+| prompt_loading | prompt_loading |
+| prompt_rotate_portrait | prompt_rotate_portrait |
+| prompt_rotate_portrait_short | prompt_rotate_portrait_short |
+| prompt_scanning | prompt_scanning |
+| prompt_too_close | prompt_too_close |
+| prompt_too_far | prompt_too_far |
+| prompt_too_high | prompt_too_high |
+| prompt_too_left | prompt_too_left |
+| prompt_too_low | prompt_too_low |
+| prompt_too_right | prompt_too_right |
+| prompt_increase_screen_brightness | `removed` |
+| prompt_poor_lighting_conditions | `removed` |
+| sdk_unsupported | `removed` |
+| user_cancelled | user_cancelled |
+
 ## Upgrading from v3.5.x to v3.6.*
  
 ### Color Options
