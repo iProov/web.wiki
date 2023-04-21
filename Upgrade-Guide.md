@@ -17,7 +17,7 @@ We've introduced color customization for the header bar background. By default, 
 
 On iOS and iPad devices, we have moved the motion permissions request to the `permission` event. This isn't a breaking change as current functionality works as expected. This change has been made to cater for limitations with how permissions are managed in iOS and iPads. 
 
-The noticeable difference here is due iOS and iPads not having the ability to to test if motion permission have been granted previously, we instead need to request again on each transaction. 
+The noticeable difference here is due to iOS and iPads not having the ability to test if motion permission has been granted previously, we instead need to request again on each transaction. 
 
 We are actively looking at ways of improving this and will release updates as and when we can.
 
