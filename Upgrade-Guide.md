@@ -1,5 +1,26 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v4.x.x to v4.2.0
+
+## Options
+
+We've introduced color customization for the header bar background. By default, the header is transparent and you can change this by adding `header_background_color` option to your color config, i.e.
+
+```javascript
+{
+  header_background_color: "rgba(255, 0, 0, 0.8)",
+  //... other color options
+}
+```
+
+## Motion Permissions
+
+On iOS and iPad devices, we have moved the motion permissions request to the `permission` event. This isn't a breaking change as current functionality works as expected. This change has been made to cater for limitations with how permissions are managed in iOS and iPads. 
+
+The noticeable difference here is due iOS and iPads not having the ability to to test if motion permission have been granted previously, we instead need to request again on each transaction. 
+
+We are actively looking at ways of improving this and will release updates as and when we can.
+
 # Upgrading from v3.6.x to v4.0.0
 
 ## Known Issues
@@ -23,11 +44,11 @@ We've also added two new filters: `clear` and `blur`.
 The schema for Native SDK integrations has been updated. Here are a couple of examples of the new schema:
 
 Example 1:
-```
+```javascript
 	{\"filter\":{\"type\":\"line_drawing\",\"style\":\"shaded\"},\"prompt_text_color\":\"#98049B\"}",
 ```
 Example 2:
-```
+```javascript
 	{\"filter\":{\"style\":\"vibrant\"},\"title\":\"NB Test\"}",
 ```
 
