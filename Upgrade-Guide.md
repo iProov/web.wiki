@@ -1,5 +1,11 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v4.x.x to v5.0.0
+
+# Removed
+
+We've completely pulled out iframe bridge and now any device running iOS 14 or lower in an iframe will be marked as unsupported. All iframe bridge integrations should be removed from your application.
+
 # Upgrading from v4.x.x to v4.2.0
 
 ## Options
