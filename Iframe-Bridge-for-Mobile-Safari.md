@@ -1,6 +1,6 @@
-### Disclaimer: Iframe Bridge Support for Mobile Safari is removed starting with Version 5
+***Target SDK Version: 3.2+***
 
-Target SDK Version: 3.2+
+***Removed in SDK Version: 5.0.0***
 
 If integrating iProov Liveness into an iframed document, you must use Iframe Bridge to support Safari on iOS versions prior to iOS 15.
 
