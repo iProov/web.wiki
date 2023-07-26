@@ -18,7 +18,13 @@ We've included as part of our biometric tests motion data as part of a GPA claim
 
 As with any other permission request, this is not compatible with using JavaScript to click buttons due to user gesture limitations browsers enforce.
 
-## Language Files
+## Language and Feedback Code Changes
+
+- New failure code: `failure_multiple_faces`
+- Changed: `user_cancelled` to `cancelled_user`
+- Changed: `client_error` to `error_client`
+- Changed: `failure_user_timeout` to `error_user_timeout`. [See explanation](#incorrect-failure-reasons)
+- Removed: `failure_not_supported`, please use current key `error_not_supported`. [See explanation](#incorrect-failure-reasons)
 
 # Upgrading from v4.x.x to v4.2.0
 
