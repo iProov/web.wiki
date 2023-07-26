@@ -4,7 +4,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ## Iframe Bridge Removal
 
-We no longer support integrations using iframes on iOS 15.1 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
+We no longer support integrations using iframes on iOS 14 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
 
 All devices attempting to make a claim will be marked as unsupported. 
 
@@ -14,7 +14,7 @@ In previous versions we treated `failure_user_timeout` and `failure_not_supporte
 
 ## Motion Permission in GPA
 
-We've included as part of our biometric tests motion data as part of a GPA claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`. 
+We've included motion data as part of a GPA claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`.
 
 As with any other permission request, this is not compatible with using JavaScript to click buttons due to user gesture limitations browsers enforce.
 
