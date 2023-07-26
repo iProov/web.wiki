@@ -1,5 +1,13 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v4.2.x to v5.0.0-beta.0
+
+# Iframe Bridge Removal
+
+We no longer support integrations using iframes on iOS 15 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
+
+All devices attempting to make a claim will be marked as unsupported. 
+
 # Upgrading from v4.x.x to v4.2.0
 
 ## Options
