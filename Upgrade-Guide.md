@@ -8,6 +8,10 @@ We no longer support integrations using iframes on iOS 15 and lower due lack of 
 
 All devices attempting to make a claim will be marked as unsupported. 
 
+## Incorrect Failure Reasons
+
+In previous versions we treated `user_timeout` and `not_supported` errors as failures which was incorrect. We've fixed so if this error occurs now you'll receive this in the `error` event.
+
 # Upgrading from v4.x.x to v4.2.0
 
 ## Options
