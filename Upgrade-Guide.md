@@ -10,7 +10,7 @@ All devices attempting to make a claim will be marked as unsupported.
 
 ## Incorrect Failure Reasons
 
-In previous versions we treated `user_timeout` and `not_supported` errors as failures which was incorrect. We've fixed so if this error occurs now you'll receive this in the `error` event.
+In previous versions we treated `user_timeout` and `not_supported` errors as failures which was incorrect. We've fixed this, if this error occurs you'll receive this in the `error` event as `error_user_timeout` and `error_not_supported`.
 
 # Upgrading from v4.x.x to v4.2.0
 
