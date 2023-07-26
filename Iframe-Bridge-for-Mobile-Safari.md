@@ -1,3 +1,5 @@
+Removed in SDK Version: 5
+
 Target SDK Version: 3.2+
 
 If integrating iProov Liveness into an iframed document, you must use Iframe Bridge to support Safari on iOS versions prior to iOS 15.
