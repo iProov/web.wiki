@@ -10,13 +10,15 @@ All devices attempting to make a claim will be marked as unsupported.
 
 ## Incorrect Failure Reasons
 
-In previous versions we treated `user_timeout` and `not_supported` errors as failures which was incorrect. We've fixed this, if this error occurs you'll receive this in the `error` event as `error_user_timeout` and `error_not_supported`.
+In previous versions we treated `failure_user_timeout` and `failure_not_supported` errors as failures which were incorrect. We've fixed this, if this error occurs you'll receive this in the `error` event as `error_user_timeout` and `error_not_supported`.
 
 ## Motion Permission in GPA
 
 We've included as part of our biometric tests motion data as part of a GPA claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`. 
 
 As with any other permission request, this is not compatible with using JavaScript to click buttons due to user gesture limitations browsers enforce.
+
+## Language Files
 
 # Upgrading from v4.x.x to v4.2.0
 
