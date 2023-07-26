@@ -4,7 +4,7 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 ## Iframe Bridge Removal
 
-We no longer support integrations using iframes on iOS 15 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
+We no longer support integrations using iframes on iOS 15.1 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
 
 All devices attempting to make a claim will be marked as unsupported. 
 
