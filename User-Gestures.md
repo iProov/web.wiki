@@ -31,21 +31,11 @@ Using the same user gesture, a full screen request is made except for on iOS dev
 ## Code Example
 
 ```javascript
-import "@iproov/web-sdk"
-
-const iProovMe = document.createElement("iproov-me")
-iProovMe.setAttributte("token", "YOUR_TOKEN")
-
-const myCustomButton = document.createElement("button")
-iProovMe.insertAdjacentHTML(`
-<div slot="button">
-    <button id="my-custom-button">My Custom Button</button>
-</div>
-`)
+// your standard integration
 document.querySelector("#my-container").insertAdjacentElement(iProovMe)
 
 iProovMe.addEventListener("ready", (event) {
-    // Not recommended 👎
+    // NOT RECOMMENDED 👎
     // Will lead to potential motion data permission
     // errors and cause opening in full screen to fail
     myCustomButton.click()
