@@ -1,6 +1,6 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
-# Upgrading from v4.2.x to v5.0.0-beta.0
+# Upgrading from v4.2.1 to v5.0.0
 
 ## Iframe Bridge Removal
 
@@ -25,7 +25,8 @@ As with any other permission request, this is not compatible with using JavaScri
 - Changed: `client_error` to `error_client`
 - Changed: `failure_user_timeout` to `error_user_timeout`. [See explanation](#incorrect-failure-reasons)
 - Removed: `failure_not_supported`, please use current key `error_not_supported`. [See explanation](#incorrect-failure-reasons)
-- The following failure reasons are now treated as errors:
+
+The following failure reasons are now treated as errors:
 - failure code `user_timeout` now corresponds to `error_user_timeout`
 - failure code `not_supported` now corresponds to `error_not_supported`
 
