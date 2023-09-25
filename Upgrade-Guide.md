@@ -25,6 +25,9 @@ As with any other permission request, this is not compatible with using JavaScri
 - Changed: `client_error` to `error_client`
 - Changed: `failure_user_timeout` to `error_user_timeout`. [See explanation](#incorrect-failure-reasons)
 - Removed: `failure_not_supported`, please use current key `error_not_supported`. [See explanation](#incorrect-failure-reasons)
+- The following failure reasons are now treated as errors:
+- failure code `user_timeout` now corresponds to `error_user_timeout`
+- failure code `not_supported` now corresponds to `error_not_supported`
 
 # Upgrading from v4.x.x to v4.2.0
 
