@@ -1,5 +1,35 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v4.2.1 to v5.0.0
+
+## Iframe Bridge Removal
+
+We no longer support integrations using iframes on iOS 14 and lower due lack of support on motion sensor data which we require. The iframe bridge feature has been removed from the SDK, you should remove the `iframe_bridge ` event handler and any associated code. 
+
+All devices attempting to make a claim will be marked as unsupported. 
+
+## Incorrect Failure Reasons
+
+In previous versions we treated `failure_user_timeout` and `failure_not_supported` errors as failures which were incorrect. We've fixed this, if this error occurs you'll receive this in the `error` event as `error_user_timeout` and `error_not_supported`.
+
+## Motion Permission in GPA
+
+We've included motion data as part of a GPA claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`.
+
+As with any other permission request, this is not compatible with using JavaScript to click buttons due to user gesture limitations browsers enforce.
+
+## Language and Feedback Code Changes
+
+- New failure code: `failure_multiple_faces`
+- Changed: `user_cancelled` to `canceled_user`
+- Changed: `client_error` to `error_client`
+- Changed: `failure_user_timeout` to `error_user_timeout`. [See explanation](#incorrect-failure-reasons)
+- Removed: `failure_not_supported`, please use current key `error_not_supported`. [See explanation](#incorrect-failure-reasons)
+
+The following failure reasons are now treated as errors:
+- failure code `user_timeout` now corresponds to `error_user_timeout`
+- failure code `not_supported` now corresponds to `error_not_supported`
+
 # Upgrading from v4.x.x to v4.2.0
 
 ## Options
