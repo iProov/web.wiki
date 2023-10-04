@@ -8,7 +8,7 @@ This gives the following options:
 
 Service Method|Hostnames|Benefits
 --------------|---------|--------
-Service from [cdn.iproov.app](https://cdn.iproov.app) and [JSDelivr](https://www.jsdelivr.com/package/npm/@iproov/web)|cdn.iproov.app<br />cdn.jsdelivr.net|Configuration-free with no further infrastructure setup required.
+Service from [cdn.iproov.app](https://cdn.iproov.app)|cdn.iproov.app|Configuration-free with no further infrastructure setup required.
 Self-hosting with a custom `assets_url`|Your app's hostname?<br />Any domain you control!|You maintain full control of asset service, DNS, and CDN configuration.<br />Serve from your app's own hostname.
 
 This supports quick script tag proof-of-concepts with a highly available set of CDNs, but also gives the option to self-host for your production configuration should you want to.

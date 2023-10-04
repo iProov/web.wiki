@@ -16,7 +16,7 @@ The example below shows how to use iProov within your application and an example
 
 ```javascript
 import { Component, OnInit } from "@angular/core"
-import "@iproov/web"
+import "@iproov/web-sdk"
 
 @Component({
   selector: "app-iproov", // component name used to inject iproov into app <app-iproov>
@@ -109,7 +109,7 @@ Add below to your `tsconfig.json` file to import JSON files locally in Angular. 
 
 ```typescript
 import { Component, OnInit, Injectable } from "@angular/core"
-import "@iproov/web"
+import "@iproov/web-sdk"
 
 import Language from "./lang.json" // enter your relative path to the desired language file
 
@@ -175,7 +175,7 @@ Then within your component, you can access the HttpClient and inject into the `<
 ```typescript
 import { Component, OnInit, Injectable } from "@angular/core"
 import { HttpClient } from "@angular/common/http" // import HttpClient from angular
-import "@iproov/web"
+import "@iproov/web-sdk"
 
 @Component({
   selector: "app-iproov",

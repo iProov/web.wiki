@@ -14,13 +14,13 @@ External dependencies such as web workers, WebAssembly files, CSS, fonts and ima
 Inside your frontend JS that's using a modern bundler (Webpack, Parcel, Rollup et al), you can import the full component like so:
 
 ```js
-import { iProovMe } from "@iproov/web"
+import { iProovMe } from "@iproov/web-sdk"
 ```
 
 Or just the support component like so:
 
 ```js
-import { iProovSupport } from "@iproov/web/iProovSupport"
+import { iProovSupport } from "@iproov/web-sdk/iProovSupport"
 ```
 
 To learn more about serving external dependencies, see [Serving Assets](Serving-Assets-And-CORS).
