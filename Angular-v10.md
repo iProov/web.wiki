@@ -142,6 +142,7 @@ export class IproovComponent {
     })
   }
   private createIproovMe() {
+    // Add your options here 
     const iproovMe = document.createElement("iproov-me")
     iproovMe.setAttribute("token", this.token)
     iproovMe.setAttribute("base_url", this.base_url)
@@ -150,6 +151,19 @@ export class IproovComponent {
   }
 }
 ```
+
+Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) you want to use:
+
+`iproov.component.html`
+```html
+<template id="iproov-slots">
+  <div slot="ready">Ready</div>
+  <div slot="button">Click me</div>
+  <div slot="passed">You Passed!!</div>
+  <div slot="failed">You Failed!!</div>
+</template>
+```
+
 
 See [backend guide](https://github.com/iProov/web?tab=readme-ov-file#backend) for interacting with the iProov backed.
 
