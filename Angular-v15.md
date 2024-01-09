@@ -165,7 +165,7 @@ Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) 
 ```
 
 
-See [backend guide](https://github.com/iProov/web?tab=readme-ov-file#backend) for interacting with the iProov backed.
+See [backend guide](https://github.com/iProov/web?tab=readme-ov-file#backend) for interacting with the iProov backend.
 
 `iproov-token.service.ts`
 ```typescript
