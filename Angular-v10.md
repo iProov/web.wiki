@@ -1,60 +1,46 @@
 
-Integrating with an Angular project has a few steps that need to be implemented to work out of the box. You will first need to create a custom Angular component which will allow you to inject the iProov Web SDK into your project.
+Integrating with an Angular project has a few steps that need to be implemented to work out of the box.
 
-> Note that the iProov Web SDK has only been tested with Angular v10 and may not be compatible with earlier versions.
+> ⚠️ Please note: the iProov Web SDK has only been tested with Angular `v10` and `v15` and may not be compatible with other versions.
 
-The example below shows how to use iProov within your application and an example integrating with some of the events available for you to use. [View the full list of events](https://github.com/iProov/web#-events)
+The example code below, utilises Angular services to fetch tokens and use the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
 
-`iproov.component.html`
+`app.module.ts`
+```typescript
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from "@angular/core"
+import { BrowserModule } from "@angular/platform-browser"
+import { HttpClientModule } from "@angular/common/http"
 
-```html
-<!-- <iproov-me> web component is injected here-->
-<div id="iproov-container"></div>
+import { AppComponent } from "./app.component";
+import { IproovComponent } from './iproov/iproov.component'
+
+@NgModule({
+  declarations: [AppComponent, IproovComponent], // Include app and iproov component
+  imports: [BrowserModule, HttpClientModule],
+  providers: [],
+  bootstrap: [AppComponent],
+  schemas: [
+    CUSTOM_ELEMENTS_SCHEMA,
+  ],
+})
+export class AppModule {
+  constructor() {
+    // your app code
+  }
+}
 ```
 
-`iproov.component.ts`
-
-```javascript
-import { Component, OnInit } from "@angular/core"
-import "@iproov/web-sdk"
+`app.component.ts`
+```typescript
+import { Component } from "@angular/core"
 
 @Component({
-  selector: "app-iproov", // component name used to inject iproov into app <app-iproov>
-  templateUrl: "./iproov.component.html", // iproov.component.html as shown above
+  selector: "app-root",
+  templateUrl: "./app.component.html",
+  styleUrls: ["./app.component.scss"],
 })
-export class IproovComponent implements OnInit {
-  token = "***YOUR_TOKEN_HERE***" // replace with your generated token
-  ngOnInit() {
-    //- Wait for web components to be ready before trying to use them
-    window.addEventListener("WebComponentsReady", () => {
-      const iProovMe = document.createElement("iproov-me")
-
-      //- Bind any events before injecting into the page (must be before to work)
-      iProovMe.addEventListener("unsupported", () => {
-        console.warn("unsupported event was fired!")
-      })
-
-      //- Set your generated token
-      iProovMe.setAttribute("token", this.token)
-
-      //- Inject any custom slots
-      iProovMe.innerHTML = `
-      <div slot="button">
-          <button type="button">
-              Scan Face
-          </button>
-      </div>`
-
-      //- An alternative way of injecting a custom slots
-      const buttonSlot = document.createElement("button")
-      buttonSlot.setAttribute("slot", "button")
-      buttonSlot.innerHTML = `Scan Face`
-      iProovMe.appendChild(buttonSlot)
-
-      //- Inject iproov element into your page
-      document.getElementById("iproov-container").insertAdjacentElement("beforebegin", iProovMe)
-    })
-  }
+export class AppComponent {
+  title = "iProov Web SDK Angular Example"
 }
 ```
 
@@ -68,7 +54,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core" // import Custo
 
 import { AppRoutingModule } from "./app-routing.module"
 import { AppComponent } from "./app.component"
-import { IproovComponent } from "./iproov.component" // import the iproov component we just created
+import { IproovComponent } from "./iproov.component" // import the iproov component
 
 @NgModule({
   declarations: [
@@ -85,136 +71,192 @@ import { IproovComponent } from "./iproov.component" // import the iproov compon
 export class AppModule {}
 ```
 
-We then need to reference our new component in our app. The code below is again from the `angular-cli` default generated app.
-
 `app.component.html`
-
 ```html
-<div style="text-align:center">
-  <app-iproov></app-iproov>
-  <h1>
-    Welcome to {{ title }}!
-  </h1>
+<div class="content" role="main">
+  <h2>iProov Angular Example</h2>
+  <!-- pass no attrs here, iproov-me is injected by the component with attrs after token generation -->
+  <iproov-component />
+
+  <footer>
+    Copyright iProov ltd
+  </footer>
 </div>
 ```
-## Local language file
-Add below to your `tsconfig.json` file to import JSON files locally in Angular. The example below is based on the [Angular integration examples](#Angular-v7).
 
-```json
-{
-  "resolveJsonModule": true,
-  "esModuleInterop": true
-}
-```
+With the app base built, we can then create our services to handle fetching tokens and the support checker.
 
+`iproov.component.ts`
 ```typescript
-import { Component, OnInit, Injectable } from "@angular/core"
-import "@iproov/web-sdk"
-
-import Language from "./lang.json" // enter your relative path to the desired language file
+import { Component, Input } from "@angular/core"
+import "@iproov/web-sdk" // import iProov web-sdk
+import { iProovSupport, iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js" // import iProov web-sdk support checker separately from web-sdk package
+import { IproovTokenService } from "./iproov-token.service"
+import { IproovSupportCheckerService } from "./iproov-support-checker-service"
 
 @Component({
-  selector: "app-iproov",
+  selector: "iproov-component",
   templateUrl: "./iproov.component.html",
+  styleUrls: ["./iproov.component.scss"],
 })
-export class IproovComponent implements OnInit {
-  constructor() {
-    // this.getData() // external file example
-    this.language = <any>Language // local file example
-    this.token = "***YOUR_TOKEN_HERE***" // replace with your generated token
-  }
+export class IproovComponent {
+  @Input() token: string = "GENERATED BY IPROOV TOKEN SERVICE"
+  @Input() base_url: string = "https://beta.rp.secure.iproov.me"
+  @Input() debug: boolean = true
+  constructor(
+    private tokenService: IproovTokenService,
+    private supportChecker: IproovSupportCheckerService
+  ) {
 
-  ngOnInit() {
-    // inject iproov-me component into page with token
-    window.addEventListener("WebComponentsReady", () => {
-      let iProovMe = document.createElement("iproov-me")
-      // set your generated token
-      iProovMe.setAttribute("token", this.token)
-      iProovMe.setAttribute("language", JSON.stringify(this.language))
+    // Check device is supported with a permission request
+    // this.supportChecker.checkDeviceIsSupportedWithPermission().then((supportCheck: iProovSupportCheck) => {
+    //   console.log("iProov support check response", supportCheck)
+    //   // Logic on unsupported devices
+    //   if (!supportCheck.supported) {
+    //     console.log("Device is not supported")
+    //     // Send user on alternative journey
+    //   }
 
-      // inject iproov element into your page
-      document.getElementById("iproov-container").insertAdjacentElement("beforebegin", iProovMe)
+    //   // Device is supported, generate token
+    //   this.tokenService.getToken().subscribe((response: any) => {
+    //     this.token = response.token
+    //     this.createIproovMe()
+    //   })
+    // })
+
+    // Just logs the support check response
+    // this.supportChecker.checkDeviceIsSupportedWithEvent()
+
+    // Check device is supported without a permission request
+    this.supportChecker.checkDeviceIsSupported().then((supportCheck: iProovSupportCheck) => {
+      console.log("iProov support check response", supportCheck)
+      // Logic on unsupported devices
+      if (!supportCheck.supported) {
+        console.log("Device is not supported")
+        // Send user on alternative journey
+      }
+
+      // Device is supported, generate token
+      this.tokenService.getToken().subscribe((response: any) => {
+        this.token = response.token
+        this.createIproovMe()
+      })
     })
+  }
+  private createIproovMe() {
+    const iproovMe = document.createElement("iproov-me")
+    iproovMe.setAttribute("token", this.token)
+    iproovMe.setAttribute("base_url", this.base_url)
+    iproovMe.setAttribute("debug", this.debug ? "true" : "false")
+    document.body.appendChild(iproovMe)
   }
 }
 ```
-## External language file
-Add below to your `tsconfig.json` file to import JSON files locally in Angular. The example below is based on the [Angular integration examples](#Angular-v7).
 
-```json
-{
-  "resolveJsonModule": true,
-  "esModuleInterop": true
-}
-```
+See [backend guide](https://github.com/iProov/web?tab=readme-ov-file#backend) for interacting with the iProov backed.
 
-You then need to import `HttpClientModule` within your `app.module.ts`
-
+`iproov-token.service.ts`
 ```typescript
-import { BrowserModule } from "@angular/platform-browser"
-import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core"
-import { HttpClientModule } from "@angular/common/http" // import HttpClientModule from Angular
+import { Injectable } from "@angular/core"
+import { HttpClient, HttpErrorResponse } from "@angular/common/http"
+import { Observable, throwError } from "rxjs"
+import { catchError, retry } from "rxjs/operators"
 
-import { AppComponent } from "./app.component"
-import { IproovComponent } from "./iproov.component"
-@NgModule({
-  declarations: [AppComponent, IproovComponent],
-  imports: [
-    BrowserModule,
-    HttpClientModule, // add new imported module here
-  ],
-  providers: [],
-  bootstrap: [AppComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+@Injectable({
+  providedIn: "root",
 })
-export class AppModule {}
-```
+export class IproovTokenService {
+  // replace endPoint value with your backend service
+  private endPoint: string = "https://localhost:8085/claim/enrol/token?assurance_type=genuine_presence"
+  constructor(private http: HttpClient) {}
 
-Then within your component, you can access the HttpClient and inject into the `<iproov />` component as shown below.
-
-```typescript
-import { Component, OnInit, Injectable } from "@angular/core"
-import { HttpClient } from "@angular/common/http" // import HttpClient from angular
-import "@iproov/web-sdk"
-
-@Component({
-  selector: "app-iproov",
-  templateUrl: "./iproov.component.html",
-})
-export class IproovComponent implements OnInit {
-  // add HttpClient to component
-  constructor(private http: HttpClient) {
-    this.getData()
-  }
-  getData() {
-    // get the json file and return as a string
-    this.http.get("https://path-to-your-lang-file.json", { responseType: "text" }).subscribe(res => {
-      this.language = <any>res
-      this.injectElement()
-    })
-  }
-  ready = false
-  language = ""
-  token = "***YOUR_TOKEN_HERE***" // replace with your generated token
-  ngOnInit() {
-    // inject iproov-me component into page with token
-    window.addEventListener("WebComponentsReady", () => {
-      this.ready = true
-      this.injectElement()
+  private generateUsername(): string {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+      const r = (Math.random() * 16) | 0,
+        v = c == "x" ? r : (r & 0x3) | 0x8
+      return v.toString(16)
     })
   }
 
-  injectElement() {
-    // only inject <iproov> component if lanugage has loaded and WebComponentsReady event has fired
-    if (this.ready && this.language) {
-      let iProovMe = document.createElement("iproov-me")
-      // set your generated token
-      iProovMe.setAttribute("token", this.token)
-      iProovMe.setAttribute("language", this.language)
+  getToken(): Observable<string> {
+    return this.http
+      .post<string>(
+        this.endPoint,
+        {
+          resource: "https://iproov.app",
+          user_id: `${this.generateUsername()}@iproov.me`,
+          client: "Web SDK Angular Test",
+        },
+        {
+          headers: {
+            "Accept": "application/json, text/plain, */*",
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .pipe(retry(3), catchError(this.handleError))
+  }
 
-      // inject iproov element into your page
-      document.getElementById("iproov-container").insertAdjacentElement("beforebegin", iProovMe)
+  handleError(error: HttpErrorResponse) {
+    if (error.status === 0) {
+      // A client-side or network error occurred. Handle it accordingly.
+      console.error("An error occurred:", error.error)
+    } else {
+      // The backend returned an unsuccessful response code.
+      // The response body may contain clues as to what went wrong.
+      console.error(`Backend returned code ${error.status}, body was: `, error.error)
     }
+    // Return an observable with a user-facing error message.
+    return throwError(() => new Error("Something bad happened; please try again later."))
   }
 }
 ```
+
+See full documentation for the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker)
+
+`iproov-support-checker.service.ts`
+```typescript
+import { Injectable } from "@angular/core"
+import { iProovSupport, iProovSupportCheck } from "@iproov/web-sdk/iProovSupport" // import support checker from iproov web sdk package
+
+@Injectable({
+  providedIn: "root",
+})
+export class IproovSupportCheckerService {
+  public checkDeviceIsSupported(): Promise<iProovSupportCheck> {
+    // ensure assurance_type matches token generated assurance_type
+    const iProovSupportChecker = new iProovSupport(console, { assurance_type: "genuine_presence" }) 
+    return iProovSupportChecker.check()
+  }
+  public checkDeviceIsSupportedWithEvent() {
+    // ensure assurance_type matches token generated assurance_type
+    const iProovSupportChecker = new iProovSupport(console, { assurance_type: "genuine_presence" })
+    iProovSupportChecker.addEventListener("check", (event: any) => {
+      const { supported, granted, is_native_bridge } = event.detail
+      console.log("iProov support check response", event.detail)
+      if (supported === false) {
+        // go to fallback UX
+      }
+      if (supported && granted) {
+        // full permission and granted, we can definitely iProov!
+        if (is_native_bridge) {
+          // if native bridge mode has been detected then permission checks have been circumvented as they aren't needed
+        }
+      }
+      if (supported && granted === null) {
+        // browser API support, but we haven't run a permission check (see checkWithPermission)
+      }
+      if (supported && granted === false) {
+        // browser API support, but camera access denied - try again or advise user before proceeding
+      }
+    })
+    iProovSupportChecker.check()
+  }
+  public checkDeviceIsSupportedWithPermission(): Promise<iProovSupportCheck> {
+    const iProovSupportChecker = new iProovSupport()
+    return iProovSupportChecker.checkWithPermission()
+  }
+}
+```
+
+
