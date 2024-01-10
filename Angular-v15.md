@@ -3,7 +3,7 @@ Integrating with an Angular project has a few steps that need to be implemented 
 
 > ⚠️ Please note: the iProov Web SDK has only been tested with Angular `v10` and `v15` and may not be compatible with other versions.
 
-The example code below, utilises Angular services to fetch tokens and use the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
+The example code below was initially generated with the [Angular CL](https://angular.io/cli) and utilises Angular services to fetch tokens and use the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker). 
 
 `app.module.ts`
 ```typescript
