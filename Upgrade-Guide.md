@@ -1,5 +1,67 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v5.5.0 to v6.0.0
+
+## Native Bridge for Web 
+
+In order for Native Bridge to function correctly with version 6.0.0, iOS version 13.0.0 and Android version 11.0.0 are required for proper SDK operability.
+
+## Feedback Code Reason Changes
+
+With version 6.0.0, we're now allowing the `Failed` event to provide back up to 3 failure reasons. This means a total overhaul of how we provide feedback codes and plaintext descriptions of events to the user to accomodate this new change.
+
+In prior SDK versions, a failed event looked like the following:
+
+```javascript
+  {
+    heading: Failed,
+    passed: false,
+    feedback: "failure_multiple_faces",
+    reason: "Ensure only one person is visible",
+    type: undefined,
+  }
+```
+Whereas in the new SDK version, it will look like the following instead
+
+```javascript
+  {
+    heading: Failed, 
+    passed: false,
+    reasons: [
+      { localized_description: "Make sure your whole face is visible and remove any accessories that might cover your face", feedback_code: "failure_obscured_face" },
+      { localized_description: "Make sure your eyes are open", feedback_code: "failure_eyes_closed" },
+      { localized_description: "Move to a different location with a neutral background", feedback_code: "failure_background_issue" },
+    ],
+    type: undefined,
+    frame: {},
+  }
+````
+
+This change to the Failure event structure will also carry over to all other events: events that contain just a `reason` will now return a list of `reasons` with only a single attribute `localized_description`, other events such as `Error` will contain a `reasons` attribute with a single reason consisting of both `localized_description` and `feedback_code`. All non-Failed events will still only contain a single reason - if any at all - only the Failed event can return more than a single reason.
+
+
+## Language Additions
+
+In addition to the `Failed` event being able to display multiple feedback codes at the same time, the feedback codes the event can return have also changed significantly. Below is the full list of changes to the language files:
+
+ - Added: `failure_background_issue`
+ - Added: `failure_eyewear`
+ - Added: `failure_face_not_found`
+ - Added: `failure_frames_blurry`
+ - Added: `failure_lighting_issues`
+ - Added: `failure_rejected`
+ - Added: `failure_system_error`
+ - Added: `failure_timeout`
+ - Added: `failure_user_not_found`
+ - Added: `failure_device_issue`
+ - Added: `failure_motion_issue`
+ - Added: `failure_device_restart`
+ - Added: `failure_processing_fault`
+ - Added: `prompt_genuine_presence_too_bright`
+ - Added: `prompt_genuine_presence_too_dark`
+ - Added: `error_do_not_rotate`
+ - Added: `error_do_not_rotate_message`
+
 # Upgrading from v4.2.1 to v5.0.0
 
 ## Iframe Bridge Removal
