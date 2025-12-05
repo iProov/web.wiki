@@ -1,10 +1,35 @@
-**Target SDK Version: 3.1+**
+**Target SDK Version: 6.1.0+**
 
-iProov has been asked to provide guidance to certain customers around the deployment of CSP. Prior to version 3.1, we have required `unsafe-eval`, but this is something that we have avoided from 3.1.0 onwards. As we rely on using WebAssembly, and [to date browser vendors and working groups not converged on this technology with regard to CSP](https://github.com/WebAssembly/content-security-policy/blob/master/proposals/CSP.md#behavior-of-current-implementations), it's complicated.
+Starting with version 6.1.0, the SDK fully eliminates the need for `unsafe-eval`. All modern browsers now support `wasm-unsafe-eval`, which allows WebAssembly compilation while still blocking JavaScript eval.
 
-There are currently proposals in motion to add a specific exception for WASM, while continuing to block eval in JavaScript, which should allow us to provide a single recommendation that would apply to all modern browsers once universally available.
+### Browser Support for wasm-unsafe-eval
 
-Until that time, we can offer a tiered-browser approach to CSP, as Safari behaves differently from others.
+The `wasm-unsafe-eval` directive is supported in:
+- Chrome 97+ (Jan 2022)
+- Firefox 102+ (Jun 2022)
+- Safari 16+ (Sep 2022)
+- Edge 97+ (Jan 2022)
+
+#### Compatibility Matrix
+
+| Browser | Version(s) | `wasm-unsafe-eval` Support | Notes |
+|---------|------------|---------------------------|-------|
+| Chrome (Android) | 142 | ✅ Yes | |
+| Firefox (Android) | 144 | ✅ Yes | |
+| QQ Browser | 14.9 | ⚠️ Unknown | Chromium-based, verify or use fallback |
+| UC Browser | 15.5 | ⚠️ Unknown | Chromium-based, verify or use fallback |
+| Android Browser | 142 | ✅ Yes | |
+| Chrome | 109-142 | ✅ Yes | All versions 97+ supported |
+| Edge | 140-142 | ✅ Yes | |
+| Firefox | 140-145 | ✅ Yes | |
+| iOS Safari | 16+ | ✅ Yes | Supports `wasm-unsafe-eval` |
+| iOS Safari | 15.0-15.8 | ❌ No | **Requires `unsafe-eval` fallback** |
+| Opera Mobile | 80 | ✅ Yes | Chromium-based |
+| Opera | 121-122 | ✅ Yes | Chromium-based |
+| Safari | 16+ | ✅ Yes | |
+| Samsung Internet | 28-29 | ✅ Yes | Chromium-based |
+
+> **Note:** iOS Safari versions are tied to iOS/iPadOS versions. All browsers on iOS (Chrome, Firefox, Edge, etc.) use WebKit and follow Safari's CSP support.
 
 ### Recommended Configuration Additions
 
@@ -15,50 +40,55 @@ In order for us to support our customers deploying CSP, we advise the below conf
 * Combine the `CSP_NONCE_ATTRIBUTE` with the `csp_nonce` option available starting in `3.1.0-beta.3`.
 * If you do not wish to use a nonce, then it can be substituted with `unsafe-inline` instead.
 
-### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
+### Recommended CSP (All Modern Browsers)
+
 ```
-default-src 'self' https://cdn.iproov.app;
+default-src 'self';
 font-src 'self';
-script-src blob: https://cdn.iproov.app;
-style-src https://cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https://cdn.iproov.app;
-connect-src https://*.secure.iproov.me wss://*.secure.iproov.me;
+script-src 'self' blob: cdn.iproov.app 'wasm-unsafe-eval';
+style-src 'self' cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: cdn.iproov.app;
+child-src blob: cdn.iproov.app;
+connect-src 'self' *.secure.iproov.me wss://*.secure.iproov.me;
 object-src 'none';
 base-uri 'none';
 frame-ancestors 'none';
 form-action 'self';
-report-uri: https://csp.example.com/report;
+report-uri https://csp.example.com/report;
 ```
 
-### B-Grade (Safari)
+### Recommended CSP (Safari 15 / iOS 15 Support)
+
+Safari 15 (iOS 15 / iPadOS 15) does not support `wasm-unsafe-eval`. If you need to support these browsers, you must use `unsafe-eval` as a fallback:
+
 ```
-default-src 'self' https://cdn.iproov.app;
+default-src 'self';
 font-src 'self';
-script-src blob: https://cdn.iproov.app 'unsafe-eval';
-style-src https://cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https://cdn.iproov.app;
-child-src blob: https://cdn.iproov.app;
-connect-src https://*.secure.iproov.me wss://*.secure.iproov.me;
+script-src 'self' blob: cdn.iproov.app 'wasm-unsafe-eval' 'unsafe-eval';
+style-src 'self' cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: cdn.iproov.app;
+child-src blob: cdn.iproov.app;
+connect-src 'self' *.secure.iproov.me wss://*.secure.iproov.me;
 object-src 'none';
 base-uri 'none';
 frame-ancestors 'none';
 form-action 'self';
-report-uri: https://csp.example.com/report;
+report-uri https://csp.example.com/report;
 ```
 
-Replace `csp.example.com` with a reporting service such as https://report-uri.com/ or https://sentry.io/, however we will need paid accounts for these.
+Replace `csp.example.com` with a reporting service such as https://report-uri.com/ or https://sentry.io/.
+
+**Important:** When both `wasm-unsafe-eval` and `unsafe-eval` are specified, modern browsers (Safari 16+, Chrome 97+, Firefox 102+, Edge 97+) will use only `wasm-unsafe-eval` for WebAssembly compilation while still blocking JavaScript `eval()`. Safari 15 will fall back to `unsafe-eval` to allow WebAssembly compilation.
+
+> **Security Note:** Including `unsafe-eval` weakens your CSP by allowing `eval()` and related functions in browsers that don't support `wasm-unsafe-eval`. Consider whether Safari 15 / iOS 15 support is required for your user base. Apple ended iOS 15 security updates in late 2024, and its usage continues to decline.
 
 Note that:
-* This advice is relevant to Web SDK 3.1.0 GA.
+* This advice is relevant to Web SDK 6.1.0+.
 * There is no one-size-fits-all CSP template.
 * These requirements will change according to how the Web SDK is integrated into your web app.
 
 #### Why do you require a nonce or unsafe-inline for style-src?
-We deliver a small payload of inline CSS to ensure `<iproov-me>`  won't cause a FOUC before, during or after it loads into the DOM. It is more convenient for all if the component self-manages its critical render path; in this way, no configuration is needed from the integration team.
-
-#### Known issues
-* As of November 2020, there is a single CSP exception that is emitted from our web component wrapper if unsafe-inline is not specified within script-src. This can be safely ignored.
-* As of November 2020, `script-src unsafe-eval` is required in Safari for the correct operation of any WebAssembly module.
+We deliver a small payload of inline CSS to ensure `<iproov-me>` won't cause a FOUC before, during or after it loads into the DOM. It is more convenient for all if the component self-manages its critical render path; in this way, no configuration is needed from the integration team.
 
 iProov's ultimate goal is to ensure that our SDK requires minimal content security modification beyond allowlisting the base (streaming) and asset URLs.
 
