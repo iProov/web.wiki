@@ -17,24 +17,36 @@ In order for us to support our customers deploying CSP, we advise the below conf
 
 ### A-Grade (CSP Level 3 Browsers like Chrome, Edge, Firefox)
 ```
-default-src 'self' https: cdn.iproov.app;
+default-src 'self' https://cdn.iproov.app;
 font-src 'self';
-script-src https: blob: cdn.iproov.app;
-style-src https: cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https: cdn.iproov.app;
-connect-src https: wss: *.secure.iproov.me;
+script-src blob: https://cdn.iproov.app;
+style-src https://cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https://cdn.iproov.app;
+connect-src https://*.secure.iproov.me wss://*.secure.iproov.me;
+object-src 'none';
+base-uri 'none';
+frame-ancestors 'none';
+form-action 'self';
+report-uri: https://csp.example.com/report;
 ```
 
 ### B-Grade (Safari)
 ```
-default-src 'self' https: cdn.iproov.app;
+default-src 'self' https://cdn.iproov.app;
 font-src 'self';
-script-src https: blob: cdn.iproov.app 'unsafe-eval';
-style-src https: cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
-worker-src blob: https: cdn.iproov.app;
-child-src blob: https: cdn.iproov.app;
-connect-src https: wss: *.secure.iproov.me;
+script-src blob: https://cdn.iproov.app 'unsafe-eval';
+style-src https://cdn.iproov.app 'nonce-CSP_NONCE_ATTRIBUTE';
+worker-src blob: https://cdn.iproov.app;
+child-src blob: https://cdn.iproov.app;
+connect-src https://*.secure.iproov.me wss://*.secure.iproov.me;
+object-src 'none';
+base-uri 'none';
+frame-ancestors 'none';
+form-action 'self';
+report-uri: https://csp.example.com/report;
 ```
+
+Replace `csp.example.com` with a reporting service such as https://report-uri.com/ or https://sentry.io/, however we will need paid accounts for these.
 
 Note that:
 * This advice is relevant to Web SDK 3.1.0 GA.
