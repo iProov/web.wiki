@@ -61,3 +61,69 @@ We deliver a small payload of inline CSS to ensure `<iproov-me>`  won't cause a 
 * As of November 2020, `script-src unsafe-eval` is required in Safari for the correct operation of any WebAssembly module.
 
 iProov's ultimate goal is to ensure that our SDK requires minimal content security modification beyond allowlisting the base (streaming) and asset URLs.
+
+---
+
+## Preventing Unauthorised Framing
+
+We strongly recommend that you configure your web app to prevent it from being framed by other sites, except for your own domain (e.g. `www.example.com`). This helps protect your users from clickjacking and other security risks while using our Web SDK.
+
+You can achieve this by setting the following HTTP response headers on any page that incorporates our SDK:
+
+### Content Security Policy (CSP)
+
+```
+Content-Security-Policy: frame-ancestors 'self' https://www.example.com;
+```
+
+Please make sure that the domain at the end is the domain you are using for our Web SDK integration. If you don't need to allow framing from any external domain, you can simply use:
+
+```
+Content-Security-Policy: frame-ancestors 'self';
+```
+
+Or to completely prevent any framing (as shown in our recommended configurations above):
+
+```
+Content-Security-Policy: frame-ancestors 'none';
+```
+
+For more information, see the [MDN documentation on frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors).
+
+### X-Frame-Options (Legacy Browser Support)
+
+For legacy browser support, you should also set the `X-Frame-Options` header:
+
+```
+X-Frame-Options: SAMEORIGIN
+```
+
+This header ensures that only your own domain can frame your web app, while all other sites (e.g. attacker phishing sites) are blocked from doing so.
+
+Note: `X-Frame-Options` is superseded by `frame-ancestors` but is still recommended for browsers that don't fully support CSP Level 2.
+
+---
+
+## Origin Checking
+
+When integrating the Web SDK, we recommend implementing server-side origin validation as an additional security measure. This is particularly relevant for WebSocket connections.
+
+### Why Origin Checking Matters
+
+An attacker could potentially redirect WebSocket connections client-side to their own server as part of a phishing attack. Validating the `Origin` header on your server helps prevent such attacks by ensuring requests only come from authorised domains.
+
+### Implementation
+
+On your server, maintain an allowlist of permitted origins for your integration:
+
+```
+example.com
+example.edu
+example.org
+```
+
+When handling connections or requests, validate the `Origin` header against this allowlist and reject any connections that don't match.
+
+For more information about the Origin header, see the [MDN documentation on Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin).
+
+Note: Origin checking must be implemented on the server-side of your integration. The Web SDK connects to iProov endpoints (e.g. `wss://*.rp.secure.iproov.me/`), and while iProov validates origins on our infrastructure, you should also implement origin validation on your own servers that interact with the SDK.
