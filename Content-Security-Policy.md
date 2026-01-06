@@ -100,7 +100,13 @@ X-Frame-Options: SAMEORIGIN
 
 This header ensures that only your own domain can frame your web app, while all other sites (e.g. attacker phishing sites) are blocked from doing so.
 
-Note: `X-Frame-Options` is superseded by `frame-ancestors` but is still recommended for browsers that don't fully support CSP Level 2.
+If you want to prevent all framing (equivalent to `frame-ancestors 'none'`), use:
+
+```
+X-Frame-Options: DENY
+```
+
+Note: `X-Frame-Options` is superseded by `frame-ancestors` but is still recommended for browsers that don't fully support CSP Level 2. Unlike `frame-ancestors`, `X-Frame-Options` cannot allowlist multiple specific external domains—if you need multi-origin framing support, rely on CSP `frame-ancestors` instead.
 
 ---
 
@@ -110,17 +116,19 @@ When integrating the Web SDK, we recommend implementing server-side origin valid
 
 ### Why Origin Checking Matters
 
-An attacker could potentially redirect WebSocket connections client-side to their own server as part of a phishing attack. Validating the `Origin` header on your server helps prevent such attacks by ensuring requests only come from authorised domains.
+Without origin validation, a malicious website could attempt to establish WebSocket connections to your server on behalf of a user, potentially as part of a cross-site WebSocket hijacking or phishing attack. Validating the `Origin` header on your server helps prevent such attacks by ensuring requests only originate from your authorised domains.
 
 ### Implementation
 
 On your server, maintain an allowlist of permitted origins for your integration:
 
 ```
-example.com
-example.edu
-example.org
+https://example.com
+https://example.edu
+https://example.org
 ```
+
+Note that origins include the scheme (e.g. `https://`), so ensure your allowlist matches the full origin format.
 
 When handling connections or requests, validate the `Origin` header against this allowlist and reject any connections that don't match.
 
