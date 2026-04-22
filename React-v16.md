@@ -1,66 +1,137 @@
-Integrating with React is pretty straight forward. First of all, include the `@iproov/web-sdk` package into your application and then include the <iproov-me> web component with your generated token. If you want to pass any [custom slots](https://github.com/iProov/web#-slots) in, use the same method as shown below. The example below is taken from the [create-react-app](https://github.com/facebook/create-react-app) tool.
+Integrating with React 18 uses functional components and hooks. Include the `@iproov/web-sdk` package in your application and render the `<iproov-me>` web component with your generated token.
+
+> For **Next.js** integration, see the dedicated [Next.js guide](https://github.com/iProov/web/wiki/NextJS) which covers the dynamic import pattern required for SSR frameworks.
+
+## Basic Integration
+
+The example below uses [Create React App](https://create-react-app.dev/) with React 18.
 
 ```javascript
-import React, { Component } from 'react';
-import "@iproov/web-sdk" // includes the @iproov/web-sdk client into your app
+import { useCallback, useEffect, useState } from "react"
+import "@iproov/web-sdk"
 
-class App extends Component {
-  render() {
-    return (
-      <div className="App">
-        <!-- replace with your generated token -->
-        <iproov-me token="***YOUR_TOKEN_HERE***">
-            <!-- add any custom slots here -->
-            <div slot="button">
-                <button type="button">
-                    My Custom Button Text
-                </button>
-            </div>
-        </iproov-me>
-      </div>
-    );
-  }
-}
+function IProovMe() {
+  const [token, setToken] = useState(null)
+  const [isLoading, setLoading] = useState(true)
+  const [supported, setSupported] = useState(false)
+  const [hasCheckedSupport, setHasCheckedSupport] = useState(false)
+  const [supportChecker, setSupportChecker] = useState(null)
 
-export default App;
+  // Initialise SDK and fetch token
+  useEffect(() => {
+    const init = async () => {
+      const supportChecker = new window.IProov.IProovSupport()
+      setSupportChecker(supportChecker)
 
-```
-## Include language file
-```javascript
-import React, { Component } from "react"
-import axios from "axios" // assumes you have already installed axios as a dependency
-import "@iproov/web-sdk" // includes the @iproov/web-sdk client into your app
-
-export default class App extends Component {
-  state = {
-    language: "", // keep empty to stop render firing until we have a language object
-    token: "***YOUR_TOKEN_HERE***",
-  }
-
-  componentDidMount() {
-    this.setLanguage()
-  }
-
-  async setLanguage() {
-    const path = "" // local or external path to language JSON file
-    const response = await axios.get(path).catch(error => console.error(error))
-
-    const language = await JSON.stringify(response.data)
-    this.setState({ language })
-  }
-
-  render() {
-    const { token, language } = this.state
-    // only render in the iproov component when we have a language object
-    if (!language) {
-      return null
+      // Replace with your backend token endpoint
+      const response = await fetch("***YOUR_BACKEND_TOKEN_ENDPOINT***", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resource: "https://iproov.app",
+          user_id: "example@example.com",
+          client: "Web SDK React",
+        }),
+      })
+      const data = await response.json()
+      setToken(data.token)
+      setLoading(false)
     }
 
-    return (
-      <div className="App">
-        <iproov-me token={token} language={language} />
-      </div>
-    )
-  }
+    init().catch((err) => {
+      setLoading(false)
+      console.error(err)
+    })
+  }, [])
+
+  // iOS motion permission must be triggered by a user gesture.
+  // React's synthetic events don't always satisfy this requirement,
+  // so we handle it explicitly via a button click.
+  const requestMotionPermission = useCallback(() => {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      return DeviceMotionEvent.requestPermission()
+    }
+    return Promise.resolve("granted")
+  }, [])
+
+  const checkSupport = useCallback(async () => {
+    if (supportChecker) {
+      const { supported, granted } = await supportChecker.checkWithPermission()
+      setHasCheckedSupport(true)
+      setSupported(supported)
+      console.log("Support:", supported, "Granted:", granted)
+    }
+  }, [supportChecker])
+
+  const handleClick = useCallback(() => {
+    requestMotionPermission().then((permissionState) => {
+      if (permissionState === "granted") {
+        checkSupport()
+      }
+    })
+  }, [requestMotionPermission, checkSupport])
+
+  if (isLoading) return <p>Loading...</p>
+  if (!token) return <p>Error loading token</p>
+
+  return (
+    <div>
+      <button onClick={handleClick}>Check Support</button>
+
+      <iproov-me
+        token={token}
+        base_url="***YOUR_BASE_URL***"
+        assets_url="***YOUR_ASSETS_URL***"
+      >
+        {/* Add any custom slots here */}
+        <div slot="button">
+          <button type="button">My Custom Button Text</button>
+        </div>
+      </iproov-me>
+
+      {hasCheckedSupport && (
+        supported ? <p>Device supported</p> : <p>Device not supported</p>
+      )}
+    </div>
+  )
 }
+
+export default IProovMe
 ```
+
+## Key Integration Notes
+
+### iOS Motion Permission
+
+React's synthetic event system doesn't always propagate user gestures correctly, which can cause `DeviceMotionEvent.requestPermission()` to fail on iOS. Always handle this explicitly through a direct button click handler as shown above.
+
+### Support Checker
+
+The [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) is available via `window.IProov.IProovSupport` after importing the SDK:
+
+```javascript
+const supportChecker = new window.IProov.IProovSupport()
+
+// Basic check (no permission prompt)
+const { supported, granted, is_native_bridge } = await supportChecker.check()
+
+// Check with permission prompt
+const result = await supportChecker.checkWithPermission()
+```
+
+### Custom Slots
+
+Pass [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) as children of the `<iproov-me>` component:
+
+```jsx
+<iproov-me token={token} base_url="***YOUR_BASE_URL***" assets_url="***YOUR_ASSETS_URL***">
+  <div slot="ready">Ready to scan</div>
+  <div slot="button">Start scanning</div>
+  <div slot="passed">Verification passed!</div>
+  <div slot="failed">Verification failed</div>
+</iproov-me>
+```
+
+### Assets
+
+Set the `assets_url` attribute to the URL where your application serves the iProov SDK assets. Copy the required assets from `node_modules/@iproov/web-sdk` to your public directory. See the [Serving Assets and CORS](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS) guide for details.
