@@ -23,7 +23,8 @@ The `wasm-unsafe-eval` directive is supported in:
 | Edge | 140-142 | ✅ Yes | |
 | Firefox | 140-145 | ✅ Yes | |
 | iOS Safari | 16+ | ✅ Yes | Supports `wasm-unsafe-eval` |
-| iOS Safari | 15.0-15.8 | ❌ No | **Requires `unsafe-eval` fallback** |
+| iOS Safari | 15.2-15.8 | ❌ No | Not supported from Web SDK 7.0.0 — the support checker rejects these devices |
+| Safari (macOS) | 15.2-15.6 | ❌ No | **Requires `unsafe-eval` fallback** |
 | Opera Mobile | 80 | ✅ Yes | Chromium-based |
 | Opera | 121-122 | ✅ Yes | Chromium-based |
 | Safari | 16+ | ✅ Yes | |
@@ -57,9 +58,11 @@ form-action 'self';
 report-uri https://csp.example.com/report;
 ```
 
-### Recommended CSP (Safari 15 / iOS 15 Support)
+### Recommended CSP (macOS Safari 15 Support)
 
-Safari 15 (iOS 15 / iPadOS 15) does not support `wasm-unsafe-eval`. If you need to support these browsers, you must use `unsafe-eval` as a fallback:
+Safari 15 on macOS does not support `wasm-unsafe-eval`. If you need to support it, you must use `unsafe-eval` as a fallback:
+
+> ℹ️ This applies to macOS Safari **15.2 to 15.6** only. From Web SDK 7.0.0 the iOS and iPadOS floor is 16, so no iOS device the SDK still runs on needs this fallback.
 
 ```
 default-src 'self';
@@ -78,9 +81,9 @@ report-uri https://csp.example.com/report;
 
 Replace `csp.example.com` with a reporting service such as https://report-uri.com/ or https://sentry.io/.
 
-**Important:** When both `wasm-unsafe-eval` and `unsafe-eval` are specified, modern browsers (Safari 16+, Chrome 97+, Firefox 102+, Edge 97+) will use only `wasm-unsafe-eval` for WebAssembly compilation while still blocking JavaScript `eval()`. Safari 15 will fall back to `unsafe-eval` to allow WebAssembly compilation.
+**Important:** When both `wasm-unsafe-eval` and `unsafe-eval` are specified, modern browsers (Safari 16+, Chrome 97+, Firefox 102+, Edge 97+) will use only `wasm-unsafe-eval` for WebAssembly compilation while still blocking JavaScript `eval()`. macOS Safari 15 will fall back to `unsafe-eval` to allow WebAssembly compilation.
 
-> **Security Note:** Including `unsafe-eval` weakens your CSP by allowing `eval()` and related functions in browsers that don't support `wasm-unsafe-eval`. Consider whether Safari 15 / iOS 15 support is required for your user base. Apple ended iOS 15 security updates in late 2024, and its usage continues to decline.
+> **Security Note:** Including `unsafe-eval` weakens your CSP by allowing `eval()` and related functions in browsers that don't support `wasm-unsafe-eval`. It is no longer relevant to iOS or iPadOS — Web SDK 7.0.0 rejects anything below 16 — so consider whether macOS Safari 15 support is required for your user base before weakening the policy for it.
 
 Note that:
 * This advice is relevant to Web SDK 6.1.0+.

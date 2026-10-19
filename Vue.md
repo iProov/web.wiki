@@ -1,36 +1,44 @@
-Integrating with Vue 2 is straightforward. Include the `@iproov/web-sdk` package and render the `<iproov-me>` web component with your generated token.
+Integrating with Vue 3 is straightforward. Include the `@iproov/web-sdk` package and render the `<iproov-me>` web component with your generated token.
 
-> For Vue 3, see the [Vue v3 guide](https://github.com/iProov/web/wiki/Vue-v3) which uses ES module imports and Vite.
+> ℹ️ **Supported versions.** We support any Vue version still receiving security patches. [Vue 2 reached end of life](https://v2.vuejs.org/eol/) on 31 December 2023, so that means Vue 3 and above. The iProov Web SDK is tested with Vue 3 using Vite.
 
-## Basic Integration
+## Integration
 
-The example below was generated with the [Vue CLI](https://cli.vuejs.org/guide/creating-a-project.html).
+`App.vue`
+```vue
+<script setup lang="ts">
+import IProov from "./components/IProov.vue"
+</script>
 
+<template>
+  <header>
+    <div class="wrapper">
+      <IProov />
+    </div>
+  </header>
+</template>
+```
+
+`components/IProov.vue`
 ```vue
 <template>
   <div class="iproov">
-    <div v-if="loading">Loading...</div>
-    <div v-if="error">{{ error }}</div>
+    <div v-if="loading" class="loading">Loading...</div>
+    <div v-if="error" class="error">{{ error }}</div>
     <div v-if="token">
       <iproov-me
         :token="token"
         base_url="***YOUR_BASE_URL***"
         assets_url="***YOUR_ASSETS_URL***"
-      >
-        <!-- add any custom slots here -->
-        <div slot="button">
-          <button type="button">Scan Face</button>
-        </div>
-      </iproov-me>
+      />
     </div>
   </div>
 </template>
 
 <script>
-require("@iproov/web-sdk")
+import "@iproov/web-sdk"
 
 export default {
-  name: "IProov",
   data() {
     return {
       token: "",
@@ -77,33 +85,34 @@ export default {
 </script>
 ```
 
-## Vue CLI Configuration
+## Vite Configuration
 
-Vue 2 with Vue CLI requires telling the compiler that `<iproov-me>` is a custom element so it doesn't try to resolve it as a Vue component. Add this to your `vue.config.js`:
+Vue 3 with Vite requires telling the compiler that `<iproov-me>` is a custom element so it doesn't try to resolve it as a Vue component:
 
-```javascript
-module.exports = {
-  chainWebpack: (config) => {
-    config.module
-      .rule("vue")
-      .use("vue-loader")
-      .tap((options) => {
-        options.compilerOptions = {
-          ...options.compilerOptions,
+`vite.config.ts`
+```typescript
+import { defineConfig } from "vite"
+import vue from "@vitejs/plugin-vue"
+
+export default defineConfig({
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
           isCustomElement: (tag) => tag === "iproov-me",
-        }
-        return options
-      })
-  },
-}
+        },
+      },
+    }),
+  ],
+})
 ```
 
 ## Support Checker
 
-After requiring the SDK, the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) is available:
+After importing the SDK, the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) is available:
 
 ```javascript
-const { iProovSupport } = require("@iproov/web-sdk/iProovSupport")
+import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
 
 const supportChecker = new iProovSupport()
 const { supported, granted, is_native_bridge } = await supportChecker.check()

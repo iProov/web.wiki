@@ -1,59 +1,50 @@
 
-Integrating with an Angular 15 project using the traditional NgModule-based architecture.
+Integrating the iProov Web SDK with Angular using **standalone components** and **zoneless change detection**.
 
-> For Angular 19 (standalone components, zoneless), see the [Angular v19 guide](https://github.com/iProov/web/wiki/Angular-v19).
+> ℹ️ **Supported versions.** We support any Angular version still receiving security patches — see Angular's [actively supported versions](https://angular.dev/reference/releases#actively-supported-versions). At the time of writing that is v20 and above.
 
-The example code below was initially generated with the [Angular CLI](https://angular.dev/tools/cli) and utilises Angular services to fetch tokens and use the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
+Zoneless change detection eliminates Zone.js entirely, which removes the DOM patching that older Angular versions need a workaround for. `provideZonelessChangeDetection()` is stable from Angular 20.2, and zoneless is the default from Angular 21 — on those versions you can leave the provider out.
 
-## Zone.js Configuration
+## Application Config
 
-The iProov Web SDK performs native API integrity checks at initialisation. Zone.js patches `EventTarget` by default, which can interfere with these checks. To prevent this, create a `zone-flags.js` file and load it **before** `zone.js` in your `angular.json` scripts array:
-
-`zone-flags.js`
-```javascript
-window.__Zone_disable_EventTarget = true
-```
-
-`angular.json` (partial)
-```json
-"scripts": [
-  "src/zone-flags.js"
-]
-```
-
-## Module Setup
-
-`app.module.ts`
+`app.config.ts`
 ```typescript
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from "@angular/core"
-import { BrowserModule } from "@angular/platform-browser"
-import { HttpClientModule } from "@angular/common/http"
+import { ApplicationConfig, provideZonelessChangeDetection } from "@angular/core"
+import { provideHttpClient } from "@angular/common/http"
 
-import { AppComponent } from "./app.component"
-import { IproovComponent } from "./iproov/iproov.component"
-
-@NgModule({
-  declarations: [AppComponent, IproovComponent],
-  imports: [BrowserModule, HttpClientModule],
-  providers: [],
-  bootstrap: [AppComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AppModule {}
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZonelessChangeDetection(),
+    provideHttpClient(),
+  ],
+}
 ```
 
-> `CUSTOM_ELEMENTS_SCHEMA` is required so Angular allows the `<iproov-me>` web component in templates.
+## Bootstrap
+
+`main.ts`
+```typescript
+import { bootstrapApplication } from "@angular/platform-browser"
+import { appConfig } from "./app/app.config"
+import { AppComponent } from "./app/app.component"
+
+bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err))
+```
+
+## Components
 
 `app.component.ts`
 ```typescript
 import { Component } from "@angular/core"
+import { IproovComponent } from "./iproov/iproov.component"
 
 @Component({
   selector: "app-root",
+  imports: [IproovComponent],
   templateUrl: "./app.component.html",
 })
 export class AppComponent {
-  title = "iProov Web SDK Angular Example"
+  title = "iProov Web SDK - Angular"
 }
 ```
 
@@ -61,23 +52,20 @@ export class AppComponent {
 ```html
 <div class="content" role="main">
   <h2>iProov Angular Example</h2>
-  <!-- iproov-me is injected by the component after token generation -->
-  <iproov-component></iproov-component>
+  <app-iproov></app-iproov>
 </div>
 ```
-
-## iProov Component
 
 `iproov.component.ts`
 ```typescript
 import { Component, Input } from "@angular/core"
 import "@iproov/web-sdk"
-import { iProovSupport, iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js"
+import { iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js"
 import { IproovTokenService } from "./iproov-token.service"
-import { IproovSupportCheckerService } from "./iproov-support-checker-service"
+import { IproovSupportCheckerService } from "./iproov-support-checker.service"
 
 @Component({
-  selector: "iproov-component",
+  selector: "app-iproov",
   templateUrl: "./iproov.component.html",
 })
 export class IproovComponent {
@@ -95,18 +83,16 @@ export class IproovComponent {
 
       if (!supportCheck.supported) {
         console.log("Device is not supported")
-        // Send user on alternative journey
         return
       }
 
-      // Device is supported, generate token
       this.tokenService.getToken().subscribe({
         next: (response: any) => {
           this.token = response.token
           this.createIproovMe()
         },
-        error: (error: any) => {
-          console.error("Token fetch failed:", error)
+        error: (error) => {
+          console.error("Error getting token:", error)
         },
       })
     })
@@ -125,7 +111,7 @@ export class IproovComponent {
 
 > **Important:** The `assets_url` attribute tells the SDK where to find its assets. Set this to the URL where your application serves the iProov SDK assets (copied from `node_modules/@iproov/web-sdk` to your public/assets directory).
 
-Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) you want to use:
+Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots):
 
 `iproov.component.html`
 ```html
@@ -138,6 +124,37 @@ Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) 
 ```
 
 ## Services
+
+### Support Checker
+
+See full documentation for the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
+
+`iproov-support-checker.service.ts`
+```typescript
+import { Injectable } from "@angular/core"
+import { iProovSupport, iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js"
+
+@Injectable({
+  providedIn: "root",
+})
+export class IproovSupportCheckerService {
+  private supportChecker: iProovSupport
+
+  constructor() {
+    this.supportChecker = new iProovSupport()
+  }
+
+  async checkDeviceIsSupported(): Promise<iProovSupportCheck> {
+    return await this.supportChecker.check()
+  }
+
+  async checkDeviceIsSupportedWithPermission(): Promise<iProovSupportCheck> {
+    return await this.supportChecker.checkWithPermission()
+  }
+}
+```
+
+### Token Service
 
 See [backend guide](https://github.com/iProov/web?tab=readme-ov-file#backend) for interacting with the iProov backend.
 
@@ -165,9 +182,9 @@ export class IproovTokenService {
     })
   }
 
-  getToken(): Observable<string> {
+  getToken(): Observable<any> {
     return this.http
-      .post<string>(
+      .post<any>(
         this.endPoint,
         {
           resource: "https://iproov.app",
@@ -195,54 +212,6 @@ export class IproovTokenService {
 }
 ```
 
-See full documentation for the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
-
-`iproov-support-checker.service.ts`
-```typescript
-import { Injectable } from "@angular/core"
-import { iProovSupport, iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js"
-
-@Injectable({
-  providedIn: "root",
-})
-export class IproovSupportCheckerService {
-  public checkDeviceIsSupported(): Promise<iProovSupportCheck> {
-    // Ensure assurance_type matches your token's assurance_type
-    const iProovSupportChecker = new iProovSupport(window.console, { assurance_type: "genuine_presence" })
-    return iProovSupportChecker.check()
-  }
-
-  public checkDeviceIsSupportedWithEvent() {
-    const iProovSupportChecker = new iProovSupport(window.console, { assurance_type: "genuine_presence" })
-    iProovSupportChecker.addEventListener("check", (event: any) => {
-      const { supported, granted, is_native_bridge } = event.detail
-      console.log("iProov support check response", event.detail)
-      if (supported === false) {
-        // go to fallback UX
-      }
-      if (supported && granted) {
-        // full permission and granted, we can definitely iProov!
-        if (is_native_bridge) {
-          // native bridge mode detected, permission checks are not needed
-        }
-      }
-      if (supported && granted === null) {
-        // browser API support, but no permission check run (see checkWithPermission)
-      }
-      if (supported && granted === false) {
-        // browser API support, but camera access denied
-      }
-    })
-    iProovSupportChecker.check()
-  }
-
-  public checkDeviceIsSupportedWithPermission(): Promise<iProovSupportCheck> {
-    const iProovSupportChecker = new iProovSupport()
-    return iProovSupportChecker.checkWithPermission()
-  }
-}
-```
-
 ## Copying SDK Assets
 
 Add a `postinstall` script to your `package.json` to copy the SDK assets:
@@ -255,7 +224,7 @@ Add a `postinstall` script to your `package.json` to copy the SDK assets:
 }
 ```
 
-Or add the assets to your `angular.json` assets configuration:
+Or configure assets in `angular.json`:
 
 ```json
 {
@@ -266,3 +235,13 @@ Or add the assets to your `angular.json` assets configuration:
 ```
 
 Then set `assets_url` to the URL where your application serves these files.
+
+## Migrating from an NgModule application
+
+| Aspect | NgModule | Standalone |
+|--------|----------|------------|
+| Architecture | NgModule with declarations | Standalone components with imports |
+| Change Detection | Zone.js (requires `zone-flags.js`) | Zoneless (no Zone.js patching issues) |
+| HTTP Client | `HttpClientModule` in imports | `provideHttpClient()` in app config |
+| Bootstrap | `platformBrowserDynamic().bootstrapModule()` | `bootstrapApplication()` |
+| Schema | `CUSTOM_ELEMENTS_SCHEMA` in NgModule | Not needed with standalone |

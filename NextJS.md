@@ -1,6 +1,8 @@
 Integrating the iProov Web SDK with Next.js requires a **dynamic import** because the SDK accesses browser APIs (`window`, `document`) that are not available during server-side rendering.
 
-> This guide covers Next.js with the Pages Router. The same dynamic import pattern applies to the App Router.
+> ℹ️ **Supported versions.** We support any Next.js release still receiving security patches — that is Active or Maintenance LTS under the [Next.js support policy](https://nextjs.org/support-policy), which at the time of writing is v15 and above. This guide uses the Pages Router.
+>
+> The same dynamic import pattern works in the App Router, but the component must be a Client Component — add `"use client"` at the top of the file, because `useEffect` and `useState` are not available in a Server Component. Reaching for `next/dynamic` with `ssr: false` instead will not help: Next.js rejects that option in Server Components.
 
 ## Integration
 
@@ -56,8 +58,8 @@ function IProovMe() {
       assets_url="***YOUR_ASSETS_URL***"
       aria_live="assertive"
     >
-      <div slot="start">
-        <div>Preparing verification...</div>
+      <div slot="ready">
+        <div>Ready to verify</div>
       </div>
     </iproov-me>
   )
@@ -86,19 +88,21 @@ By using `await import("@iproov/web-sdk")` inside `useEffect`, the SDK is only l
 
 ## Support Checker
 
-After the dynamic import, the Support Checker is available via `window.IProov.IProovSupport`:
+The Support Checker has its own subpath, so it can be loaded without pulling in the component at all — which is the point of it. Import it dynamically for the same SSR reason:
 
 ```typescript
 useEffect(() => {
   const init = async () => {
-    await import("@iproov/web-sdk")
-    const supportChecker = new window.IProov.IProovSupport()
+    const { iProovSupport } = await import("@iproov/web-sdk/iProovSupport.js")
+    const supportChecker = new iProovSupport()
     const { supported, granted } = await supportChecker.check()
     console.log("Supported:", supported, "Granted:", granted)
   }
   init()
 }, [])
 ```
+
+> ⚠️ From 7.0.0 the `window.IProov` global has been removed, so `new window.IProov.IProovSupport()` no longer works. The `.js` extension on the subpath is required, because `exports` subpaths are matched exactly.
 
 See the full [Support Checker documentation](https://github.com/iProov/web?tab=readme-ov-file#support-checker).
 
@@ -134,31 +138,10 @@ Set the `assets_url` attribute to the URL where your application serves the iPro
 
 ## HTTPS in Development
 
-The iProov SDK requires HTTPS for camera access. For local development with Next.js, you can use a custom server with SSL certificates:
+The iProov SDK requires HTTPS for camera access. Next.js generates a locally trusted certificate for you:
 
-`server.js`
-```javascript
-const { createServer } = require("https")
-const { parse } = require("url")
-const next = require("next")
-const fs = require("fs")
-
-const dev = process.env.NODE_ENV !== "production"
-const app = next({ dev })
-const handle = app.getRequestHandler()
-
-const httpsOptions = {
-  key: fs.readFileSync("path/to/your/dev.key"),
-  cert: fs.readFileSync("path/to/your/dev.crt"),
-}
-
-app.prepare().then(() => {
-  createServer(httpsOptions, (req, res) => {
-    const parsedUrl = parse(req.url, true)
-    handle(req, res, parsedUrl)
-  }).listen(3000, (err) => {
-    if (err) throw err
-    console.log("> Secure server started on https://localhost:3000")
-  })
-})
+```sh
+next dev --experimental-https
 ```
+
+The dev server then serves `https://localhost:3000`. To use your own certificate instead, pass `--experimental-https-key` and `--experimental-https-cert`.

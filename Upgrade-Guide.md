@@ -1,5 +1,61 @@
 This guide lists practical steps to ensure your app can smoothly upgrade from release to release, accounting for any breaking or incremental changes.
 
+# Upgrading from v6.x to v7.0.0
+
+7.0.0 is a breaking release in two independent ways: how the SDK is loaded, and how a claim looks by default. Both need action.
+
+## The SDK is now an ES module only
+
+There is no CommonJS or UMD build any more.
+
+- A classic `<script src=".../iProovMe.js"></script>` **no longer executes**. Use `<script type="module">`, or a bundler.
+- `require("@iproov/web-sdk")` is unsupported.
+- The `window.IProov` global has been removed, along with `window.IProov.IProovSupport`.
+- `iProovSupport.js` is an ES module and no longer sets a `window.iProovSupport` global.
+
+Import the element from the package root and the support checker from its subpath. The `.js` extension is required, because `exports` subpaths are matched exactly:
+
+```javascript
+import "@iproov/web-sdk"
+import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
+```
+
+CDN delivery is unchanged: split chunks still load from the origin given by `assets_url` at runtime, so a self-hosted assets setup needs no change.
+
+> ⚠️ **Ship `iProovMe.js` as published.** Your bundler may resolve and import it, but it must not run it through a further minification, obfuscation or transpilation pass — the published file is already optimised, and re-transforming it can produce unexpected errors. If your build would otherwise transform it, mark `@iproov/web-sdk` as external.
+
+## `clear` is now the default filter
+
+**This changes how every claim looks unless you set `filter` explicitly.** A claim that does not set the option now renders the camera image, where previously it rendered the `shaded` line drawing.
+
+To keep the previous appearance, set it:
+
+```html
+<iproov-me token="***YOUR_TOKEN_HERE***" filter="shaded"></iproov-me>
+```
+
+Three related changes come with it:
+
+- **The "Secured by iProov" logo follows the filter**, not a per-service-provider flag. It appears on a Dynamic claim rendering a Clear-family filter, and never on a Canny render or an Express claim. iProov can suppress it for a given service provider; no integrator option governs it.
+- **`clear` no longer needs enabling per service provider.** Dynamic claims accept it from any integrator.
+- **`error_unexpected_filter_in_GPA` now applies to `blur` alone**, which is an Express filter and is rejected on a Dynamic claim rather than silently rendering as `clear`.
+
+# Upgrading from v6.0.x to v6.1.0
+
+## Content Security Policy
+
+The SDK no longer requires `unsafe-eval`. The narrower `wasm-unsafe-eval` source expression is now sufficient for `script-src`, so you can tighten your policy:
+
+```http
+script-src 'self' blob: cdn.iproov.app 'wasm-unsafe-eval';
+```
+
+macOS Safari 15 does not support `wasm-unsafe-eval` and still needs an `unsafe-eval` fallback — see [Content Security Policy](Content-Security-Policy) for the full policy and the browser support table.
+
+## Fullscreen disabled on Mi Browser
+
+Entering fullscreen on Mi Browser causes an unintended switch to landscape, so the SDK no longer requests it there. Claims still run; no action is required.
+
 # Upgrading from v5.5.0 to v6.0.0
 
 ## Native Bridge for Web 
@@ -74,9 +130,9 @@ All devices attempting to make a claim will be marked as unsupported.
 
 In previous versions we treated `failure_user_timeout` and `failure_not_supported` errors as failures which were incorrect. We've fixed this, if this error occurs you'll receive this in the `error` event as `error_user_timeout` and `error_not_supported`.
 
-## Motion Permission in GPA
+## Motion Permission in Dynamic
 
-We've included motion data as part of a GPA claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`.
+We've included motion data as part of a Dynamic claim. This change has introduced a new permission prompt which appears only on iOS and iPadOS devices after clicking the start `button`.
 
 As with any other permission request, this is not compatible with using JavaScript to click buttons due to user gesture limitations browsers enforce.
 

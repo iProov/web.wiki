@@ -1,14 +1,17 @@
-Integrating with React 18 uses functional components and hooks. Include the `@iproov/web-sdk` package in your application and render the `<iproov-me>` web component with your generated token.
+Integrating with React uses functional components and hooks. Include the `@iproov/web-sdk` package in your application and render the `<iproov-me>` web component with your generated token.
+
+> ℹ️ **Supported versions.** We support any React version still receiving security patches. React publishes no support policy and patches only the latest major — see [React versions](https://react.dev/versions) — so in practice that is React 19 and above.
 
 > For **Next.js** integration, see the dedicated [Next.js guide](https://github.com/iProov/web/wiki/NextJS) which covers the dynamic import pattern required for SSR frameworks.
 
 ## Basic Integration
 
-The example below uses [Create React App](https://create-react-app.dev/) with React 18.
+The example below uses [Vite](https://vite.dev/) with React 19.
 
 ```javascript
 import { useCallback, useEffect, useState } from "react"
 import "@iproov/web-sdk"
+import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
 
 function IProovMe() {
   const [token, setToken] = useState(null)
@@ -20,7 +23,7 @@ function IProovMe() {
   // Initialise SDK and fetch token
   useEffect(() => {
     const init = async () => {
-      const supportChecker = new window.IProov.IProovSupport()
+      const supportChecker = new iProovSupport()
       setSupportChecker(supportChecker)
 
       // Replace with your backend token endpoint
@@ -103,14 +106,16 @@ export default IProovMe
 
 ### iOS Motion Permission
 
-React's synthetic event system doesn't always propagate user gestures correctly, which can cause `DeviceMotionEvent.requestPermission()` to fail on iOS. Always handle this explicitly through a direct button click handler as shown above.
+`DeviceMotionEvent.requestPermission()` must be called **synchronously** inside the click handler, before any `await`. iOS and iPadOS bind the prompt to the user gesture, and awaiting anything first spends the activation, after which the call is rejected with no prompt shown. React's `onClick` is fine for this — the example above calls `requestPermission()` first and only then awaits the result.
 
 ### Support Checker
 
-The [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) is available via `window.IProov.IProovSupport` after importing the SDK:
+The [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) has its own subpath, so it can be imported without loading the component:
 
 ```javascript
-const supportChecker = new window.IProov.IProovSupport()
+import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
+
+const supportChecker = new iProovSupport()
 
 // Basic check (no permission prompt)
 const { supported, granted, is_native_bridge } = await supportChecker.check()
