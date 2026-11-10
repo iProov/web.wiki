@@ -2,7 +2,7 @@
 
 We know that SDK size impact is an important factor, and we continue to do everything we can to pack iProov's advanced technologies into as small a payload as possible.
 
-The SDK loads lazily. As of 7.0.0 `iProovMe.js` is a thin ES module — **around 45 KB gzipped** — and that is all your application bundle carries. Everything heavy is fetched at runtime from the origin given by your `assets_url` attribute, and only as a journey actually needs it, so any one session downloads a fraction of what the npm package holds. Expect **on the order of 2 MB gzipped** on first use, cached by the browser and versioned by SDK release, so it is a one-time cost per user per version.
+The SDK loads lazily. As of 7.0.0 `iProovMe.js` is a thin ES module — **around 45 KB gzipped** — and that is all your page loads up front. Everything heavy is fetched at runtime from the origin given by your `assets_url` attribute, and only as a journey actually needs it, so any one session downloads a fraction of what the npm package holds. Expect **on the order of 2 MB gzipped** on first use, cached by the browser and versioned by SDK release, so it is a one-time cost per user per version.
 
 **The long answer:**
 
@@ -24,7 +24,7 @@ Load it as a module instead:
 <script type="module" src="/path/to/iProovMe.js"></script>
 ```
 
-Or import it through a bundler. The `window.IProov` and `window.iProovSupport` globals were removed in the same release — import the element from the package root and the support checker from the `@iproov/web-sdk/iProovSupport.js` subpath. The `.js` extension is required, because `exports` subpaths are matched exactly.
+**Serve `iProovMe.js` exactly as published, and do not run it through a bundler**: if a build changes the file in any way, every transaction fails. [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) shows how to load it by URL from a bundled app. The `window.IProov` and `window.iProovSupport` globals were removed in the same release — import the support checker from the `@iproov/web-sdk/iProovSupport.js` subpath. The `.js` extension is required, because `exports` subpaths are matched exactly.
 
 See the [Upgrade Guide](Upgrade-Guide) for the full list of breaking changes.
 

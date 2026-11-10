@@ -6,26 +6,22 @@ Integrating the iProov Web SDK with Next.js requires a **dynamic import** becaus
 
 ## Integration
 
-The key difference from a standard React integration is that `@iproov/web-sdk` must be imported dynamically inside a `useEffect` hook (or equivalent client-side lifecycle), **not** at the top of the file.
+The key difference from a standard React integration is that the SDK must be loaded dynamically inside a `useEffect` hook (or equivalent client-side lifecycle), **not** at the top of the file. It is loaded by URL, from a copy in `public/`, rather than imported from `@iproov/web-sdk` — see [Serving the SDK](#serving-the-sdk).
 
 `pages/index.tsx`
 ```typescript
 import Head from "next/head"
 import { useEffect, useState } from "react"
+import type IProovMe from "@iproov/web-sdk"
 
-function IProovMe() {
-  const [token, setToken] = useState(null)
+function IProov() {
+  const [token, setToken] = useState<string | null>(null)
   const [isLoading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchIproovMe = async () => {
-      // Dynamic import is required because Next.js renders on the server first,
-      // and the iProov SDK requires browser APIs (window, document) to initialise.
-      return await import("@iproov/web-sdk")
-    }
-
     const fetchToken = async () => {
-      await fetchIproovMe()
+      const sdkUrl = new URL("/iproov/iProovMe.js", window.location.href).href
+      await import(/* webpackIgnore: true */ /* @vite-ignore */ sdkUrl)
 
       // Replace with your backend token endpoint
       const response = await fetch("***YOUR_BACKEND_TOKEN_ENDPOINT***", {
@@ -73,22 +69,24 @@ export default function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <main>
-        <IProovMe />
+        <IProov />
       </main>
     </>
   )
 }
 ```
 
-## Why Dynamic Import?
+## Why a Dynamic Import by URL?
 
-Next.js pre-renders pages on the server by default. The iProov Web SDK registers a custom element (`<iproov-me>`) and accesses browser-only APIs during initialisation. A static `import "@iproov/web-sdk"` at the top of the file would execute during SSR and fail.
+Next.js pre-renders pages on the server by default. The iProov Web SDK registers a custom element (`<iproov-me>`) and accesses browser-only APIs during initialisation, so it has to load client-side, inside `useEffect`, after the component has mounted.
 
-By using `await import("@iproov/web-sdk")` inside `useEffect`, the SDK is only loaded client-side after the component has mounted.
+It is loaded by URL because `iProovMe.js` must reach the browser exactly as published: if Next.js bundles or minifies it, every transaction fails. `await import("@iproov/web-sdk")` would hand the file to the bundler, while a URL held in a variable, with `webpackIgnore`, is left as a native `import()` by both webpack and Turbopack.
+
+`import type IProovMe from "@iproov/web-sdk"` is removed at compile time, so it keeps the SDK's type declarations in the build without loading any of its code.
 
 ## Support Checker
 
-The Support Checker has its own subpath, so it can be loaded without pulling in the component at all — which is the point of it. Import it dynamically for the same SSR reason:
+The Support Checker has its own subpath, so it can be loaded without pulling in the component at all — which is the point of it. Unlike `iProovMe.js`, it can go through the bundler. Import it dynamically for the same SSR reason:
 
 ```typescript
 useEffect(() => {
@@ -132,9 +130,33 @@ module.exports = nextConfig
 
 No special Next.js configuration is required beyond the standard setup. The dynamic import handles the SSR/client boundary.
 
-## Assets
+## Serving the SDK
 
-Set the `assets_url` attribute to the URL where your application serves the iProov SDK assets. For Next.js, copy the required assets from `node_modules/@iproov/web-sdk` into your `public/` directory and set `assets_url` to your application's origin. See the [Serving Assets and CORS](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS) guide for details.
+Next.js serves `public/` as-is, in `next dev` and `next build` alike. Copy `iProovMe.js` there, with `iproov-assets/` if you self-host the assets, before each dev server start and build:
+
+`scripts/copy-iproov.mjs`
+```javascript
+import { cpSync, rmSync } from "node:fs"
+
+const sdk = "node_modules/@iproov/web-sdk"
+const out = "public/iproov"
+
+rmSync(out, { recursive: true, force: true })
+cpSync(`${sdk}/iProovMe.js`, `${out}/iProovMe.js`)
+cpSync(`${sdk}/iproov-assets`, `${out}/iproov-assets`, { recursive: true })
+```
+
+`package.json`
+```json
+{
+  "scripts": {
+    "dev": "node scripts/copy-iproov.mjs && next dev",
+    "build": "node scripts/copy-iproov.mjs && next build"
+  }
+}
+```
+
+Add `public/iproov/` to `.gitignore`. Set `assets_url` to `https://your.app.example/iproov/` to load the rest of the SDK from the copy, or leave it unset to load it from cdn.iproov.app and drop the script's `iproov-assets` line. See [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) for the full recipe.
 
 ## HTTPS in Development
 

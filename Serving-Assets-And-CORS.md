@@ -13,6 +13,98 @@ Self-hosting with a custom `assets_url`|Any domain you control|You maintain full
 
 Both are supported however you load the SDK, including on pages that set `Cross-Origin-Embedder-Policy: require-corp`: cdn.iproov.app returns the `Cross-Origin-Resource-Policy` header that policy needs, and a self-hosted origin must be configured to return it too; see [Cross Origin Isolation](Cross-Origin-Isolation). Self-hosting is the only option that keeps every request on your own infrastructure.
 
+Either way, load `iProovMe.js` itself as described next.
+
+## Loading the SDK
+
+From 7.0.0, `iProovMe.js` must reach the browser exactly as published. If a build step changes the file in any way — bundling, minification, transpilation, or a dev server's dependency pre-bundling — every transaction fails.
+
+So do not `import "@iproov/web-sdk"` in code your bundler processes. Serve the file as-is and load it by URL instead. `iProovSupport.js` is not affected: `import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"` can stay in your bundle.
+
+### 1. Copy the SDK into a folder served as-is
+
+Copy `iProovMe.js` — and `iproov-assets/` too if you self-host the assets — into a folder that both your dev server and your production build serve without processing:
+
+- **Vite and Next.js:** a subfolder of `public/`.
+- **Angular:** an `assets` entry in `angular.json`, shown in the [Angular guide](Angular#serving-the-sdk).
+- **webpack:** `copy-webpack-plugin`, shown [below](#webpack).
+
+Run the copy before every dev server start and every build, so it follows each SDK upgrade:
+
+`scripts/copy-iproov.mjs`
+```javascript
+import { cpSync, rmSync } from "node:fs"
+
+const sdk = "node_modules/@iproov/web-sdk"
+const out = "public/iproov"
+
+rmSync(out, { recursive: true, force: true })
+cpSync(`${sdk}/iProovMe.js`, `${out}/iProovMe.js`)
+cpSync(`${sdk}/iproov-assets`, `${out}/iproov-assets`, { recursive: true })
+```
+
+`package.json`
+```json
+{
+  "scripts": {
+    "dev": "node scripts/copy-iproov.mjs && vite",
+    "build": "node scripts/copy-iproov.mjs && vite build"
+  }
+}
+```
+
+For Next.js, use `next dev` and `next build` in place of `vite` and `vite build`. The copy is generated, so add `public/iproov/` to `.gitignore`.
+
+### 2. Load it by URL
+
+With a module script:
+
+```html
+<script type="module" src="/iproov/iProovMe.js"></script>
+```
+
+Or from code:
+
+```javascript
+const sdkUrl = new URL("/iproov/iProovMe.js", window.location.href).href
+await import(/* webpackIgnore: true */ /* @vite-ignore */ sdkUrl)
+```
+
+- **Keep the URL in a variable.** A bundler tries to resolve a string-literal `import()`, and a Vite build fails on one; a variable it leaves alone. `webpackIgnore` keeps webpack from touching the call, and `@vite-ignore` tells Vite the dynamic import is intended.
+- **Make it absolute.** Vite's dev server rewrites a root-relative import such as `"/iproov/iProovMe.js"`, then refuses to serve a file from `public/` to it.
+- **Wait for the element.** `<iproov-me>` is registered once the import resolves, so render it after that, or after `customElements.whenDefined("iproov-me")`.
+
+### 3. Point `assets_url` at the copy
+
+If you copied `iproov-assets/`, set `assets_url` to the folder that holds it:
+
+```html
+<iproov-me token="***YOUR_TOKEN_HERE***" assets_url="https://your.app.example/iproov/"></iproov-me>
+```
+
+If you leave `assets_url` unset, the rest of the SDK loads from cdn.iproov.app, and only `iProovMe.js` needs copying: drop the script's `iproov-assets` line.
+
+### TypeScript
+
+Use `import type IProovMe from "@iproov/web-sdk"`. TypeScript removes it at compile time, so it keeps the SDK's type declarations without loading any of its code.
+
+### webpack
+
+With `copy-webpack-plugin`, mark every copied SDK file as already minimized. Otherwise a production build minifies the copied JavaScript, `iProovMe.js` included:
+
+```javascript
+const CopyPlugin = require("copy-webpack-plugin")
+
+new CopyPlugin({
+  patterns: [
+    { from: "node_modules/@iproov/web-sdk/iProovMe.js", to: "iproov/", info: { minimized: true } },
+    { from: "node_modules/@iproov/web-sdk/iproov-assets", to: "iproov/iproov-assets", info: { minimized: true } },
+  ],
+})
+```
+
+Then load it with the dynamic import from step 2.
+
 ## Hosting iProov Web SDK Assets
 
 All assets are contained inside the `iproov-assets/` directory. Below is an example webroot directory structure for the domain web.demo.iproov.com. For the purpose of illustration this doesn't assume any specific web server software.

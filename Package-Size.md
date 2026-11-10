@@ -6,7 +6,7 @@ That means a lot of code, binaries and models. Almost none of it reaches your ap
 
 ## Impact on your bundle
 
-The SDK is an ES module with two entrypoints, and both are thin. Everything heavy is an asset fetched at runtime, so what your bundler pulls in is small and roughly fixed:
+The SDK is an ES module with two entrypoints, and both are thin. Everything heavy is an asset fetched at runtime, so what your page loads up front is small and roughly fixed:
 
 | Entrypoint         | Raw    | Gzipped | What it is                                                             |
 | ------------------ | ------ | ------- | ---------------------------------------------------------------------- |
@@ -14,6 +14,8 @@ The SDK is an ES module with two entrypoints, and both are thin. Everything heav
 | `iProovSupport.js` | 66 KB  | 24 KB   | The standalone support checker, usable without loading `iProovMe.js`.  |
 
 Measured on the published 7.0.0 package, which is what npm serves you.
+
+`iProovSupport.js` can go into your bundle. `iProovMe.js` cannot: it is served as a file of its own, exactly as published — see [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk).
 
 If you have an app-size budget, these are the numbers that matter, and they are the reason we recommend loading the support checker in a separate chunk from the component: a page that only needs to know whether iProov will run does not have to pay for the component.
 

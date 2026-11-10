@@ -1,4 +1,4 @@
-Integrating with Vue 3 is straightforward. Include the `@iproov/web-sdk` package and render the `<iproov-me>` web component with your generated token.
+Integrating with Vue 3 is straightforward. Install the `@iproov/web-sdk` package, serve its `iProovMe.js` from your application exactly as published, and render the `<iproov-me>` web component with your generated token.
 
 > ℹ️ **Supported versions.** We support any Vue version still receiving security patches. [Vue 2 reached end of life](https://v2.vuejs.org/eol/) on 31 December 2023, so that means Vue 3 and above. The iProov Web SDK is tested with Vue 3 using Vite.
 
@@ -36,7 +36,7 @@ import IProov from "./components/IProov.vue"
 </template>
 
 <script>
-import "@iproov/web-sdk"
+const SDK_URL = new URL("/iproov/iProovMe.js", window.location.href).href
 
 export default {
   data() {
@@ -46,7 +46,8 @@ export default {
       error: "",
     }
   },
-  mounted() {
+  async mounted() {
+    await import(/* webpackIgnore: true */ /* @vite-ignore */ SDK_URL)
     this.fetchToken()
   },
   methods: {
@@ -109,7 +110,7 @@ export default defineConfig({
 
 ## Support Checker
 
-After importing the SDK, the [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) is available:
+The [Support Checker](https://github.com/iProov/web?tab=readme-ov-file#support-checker) has its own subpath, and unlike `iProovMe.js` it can be imported through Vite as normal:
 
 ```javascript
 import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
@@ -131,6 +132,36 @@ Pass [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) as 
 </iproov-me>
 ```
 
-## Assets
+## Serving the SDK
 
-Set the `assets_url` attribute to the URL where your application serves the iProov SDK assets. Copy the required assets from `node_modules/@iproov/web-sdk` to your `public/` directory. See the [Serving Assets and CORS](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS) guide for details.
+`iProovMe.js` must reach the browser exactly as published: if a bundler such as Vite bundles, pre-bundles or minifies it, every transaction fails. That is why the component loads it by URL in `mounted()` instead of importing `@iproov/web-sdk`.
+
+Copy `iProovMe.js`, with `iproov-assets/` if you self-host the assets, into a folder your build serves as-is, before each dev server start and build. With Vite, that is `public/`:
+
+`scripts/copy-iproov.mjs`
+```javascript
+import { cpSync, rmSync } from "node:fs"
+
+const sdk = "node_modules/@iproov/web-sdk"
+const out = "public/iproov"
+
+rmSync(out, { recursive: true, force: true })
+cpSync(`${sdk}/iProovMe.js`, `${out}/iProovMe.js`)
+cpSync(`${sdk}/iproov-assets`, `${out}/iproov-assets`, { recursive: true })
+```
+
+`package.json`
+```json
+{
+  "scripts": {
+    "dev": "node scripts/copy-iproov.mjs && vite",
+    "build": "node scripts/copy-iproov.mjs && vite build"
+  }
+}
+```
+
+- Add `public/iproov/` to `.gitignore`.
+- Keep `SDK_URL` absolute, as in the component: Vite's dev server refuses a root-relative import of a file in `public/`.
+- Set `assets_url` to `https://your.app.example/iproov/` to load the rest of the SDK from the copy, or leave it unset to load it from cdn.iproov.app and drop the script's `iproov-assets` line.
+
+See [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) for the full recipe.

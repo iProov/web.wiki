@@ -1,4 +1,4 @@
-Integrating with React uses functional components and hooks. Include the `@iproov/web-sdk` package in your application and render the `<iproov-me>` web component with your generated token.
+Integrating with React uses functional components and hooks. Install the `@iproov/web-sdk` package, serve its `iProovMe.js` from your application exactly as published, and render the `<iproov-me>` web component with your generated token.
 
 > ℹ️ **Supported versions.** We support any React version still receiving security patches. React publishes no support policy and patches only the latest major — see [React versions](https://react.dev/versions) — so in practice that is React 19 and above.
 
@@ -6,12 +6,13 @@ Integrating with React uses functional components and hooks. Include the `@iproo
 
 ## Basic Integration
 
-The example below uses [Vite](https://vite.dev/) with React 19.
+The example below uses [Vite](https://vite.dev/) with React 19. It loads the SDK by URL from a copy in `public/` rather than importing `@iproov/web-sdk` — see [Serving the SDK](#serving-the-sdk).
 
 ```javascript
 import { useCallback, useEffect, useState } from "react"
-import "@iproov/web-sdk"
 import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
+
+const SDK_URL = new URL("/iproov/iProovMe.js", window.location.href).href
 
 function IProovMe() {
   const [token, setToken] = useState(null)
@@ -23,6 +24,7 @@ function IProovMe() {
   // Initialise SDK and fetch token
   useEffect(() => {
     const init = async () => {
+      await import(/* webpackIgnore: true */ /* @vite-ignore */ SDK_URL)
       const supportChecker = new iProovSupport()
       setSupportChecker(supportChecker)
 
@@ -137,6 +139,37 @@ Pass [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots) as 
 </iproov-me>
 ```
 
-### Assets
+### Serving the SDK
 
-Set the `assets_url` attribute to the URL where your application serves the iProov SDK assets. Copy the required assets from `node_modules/@iproov/web-sdk` to your public directory. See the [Serving Assets and CORS](https://github.com/iProov/web/wiki/Serving-Assets-And-CORS) guide for details.
+`iProovMe.js` must reach the browser exactly as published: if a bundler such as Vite bundles, pre-bundles or minifies it, every transaction fails. That is why the example loads it by URL instead of importing `@iproov/web-sdk`. The Support Checker is not affected, and stays a normal import.
+
+Copy `iProovMe.js`, with `iproov-assets/` if you self-host the assets, into a folder your build serves as-is, before each dev server start and build. With Vite, that is `public/`:
+
+`scripts/copy-iproov.mjs`
+```javascript
+import { cpSync, rmSync } from "node:fs"
+
+const sdk = "node_modules/@iproov/web-sdk"
+const out = "public/iproov"
+
+rmSync(out, { recursive: true, force: true })
+cpSync(`${sdk}/iProovMe.js`, `${out}/iProovMe.js`)
+cpSync(`${sdk}/iproov-assets`, `${out}/iproov-assets`, { recursive: true })
+```
+
+`package.json`
+```json
+{
+  "scripts": {
+    "dev": "node scripts/copy-iproov.mjs && vite",
+    "build": "node scripts/copy-iproov.mjs && vite build"
+  }
+}
+```
+
+- Add `public/iproov/` to `.gitignore`.
+- Keep `SDK_URL` absolute, as in the example: Vite's dev server refuses a root-relative import of a file in `public/`.
+- Set `assets_url` to `https://your.app.example/iproov/` to load the rest of the SDK from the copy, or leave it unset to load it from cdn.iproov.app and drop the script's `iproov-assets` line.
+- In TypeScript, `import type IProovMe from "@iproov/web-sdk"` keeps the SDK's type declarations; it is removed at compile time.
+
+See [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) for the full recipe, including webpack.

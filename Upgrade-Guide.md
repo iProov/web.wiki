@@ -8,21 +8,37 @@ This guide lists practical steps to ensure your app can smoothly upgrade from re
 
 There is no CommonJS or UMD build any more.
 
-- A classic `<script src=".../iProovMe.js"></script>` **no longer executes**. Use `<script type="module">`, or a bundler.
+- A classic `<script src=".../iProovMe.js"></script>` **no longer executes**. Use `<script type="module">`, or a dynamic `import()`.
 - `require("@iproov/web-sdk")` is unsupported.
 - The `window.IProov` global has been removed, along with `window.IProov.IProovSupport`.
 - `iProovSupport.js` is an ES module and no longer sets a `window.iProovSupport` global.
 
-Import the element from the package root and the support checker from its subpath. The `.js` extension is required, because `exports` subpaths are matched exactly:
+## `iProovMe.js` must be served exactly as published
+
+**If a build step changes `iProovMe.js` in any way — bundling, minification, transpilation, or a dev server's dependency pre-bundling — every transaction fails.** That rules out `import "@iproov/web-sdk"` in code your bundler processes.
+
+Copy `iProovMe.js` into a folder your app serves as-is, and load it by URL:
+
+```html
+<script type="module" src="/iproov/iProovMe.js"></script>
+```
+
+Or from code, with the URL in a variable so the bundler leaves it alone:
 
 ```javascript
-import "@iproov/web-sdk"
+const sdkUrl = new URL("/iproov/iProovMe.js", window.location.href).href
+await import(/* webpackIgnore: true */ /* @vite-ignore */ sdkUrl)
+```
+
+[Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) has the copy step for Vite, Next.js, Angular and webpack, and how to keep the TypeScript types.
+
+The support checker is not affected and can still be bundled. Import it from its subpath; the `.js` extension is required, because `exports` subpaths are matched exactly:
+
+```javascript
 import { iProovSupport } from "@iproov/web-sdk/iProovSupport.js"
 ```
 
 CDN delivery is unchanged: split chunks still load from the origin given by `assets_url` at runtime, so a self-hosted assets setup needs no change.
-
-> ⚠️ **Ship `iProovMe.js` as published.** Your bundler may resolve and import it, but it must not run it through a further minification, obfuscation or transpilation pass — the published file is already optimised, and re-transforming it can produce unexpected errors. If your build would otherwise transform it, mark `@iproov/web-sdk` as external.
 
 ## `clear` is now the default filter
 

@@ -59,7 +59,7 @@ export class AppComponent {
 `iproov.component.ts`
 ```typescript
 import { Component, Input } from "@angular/core"
-import "@iproov/web-sdk"
+import type IProovMe from "@iproov/web-sdk"
 import { iProovSupportCheck } from "@iproov/web-sdk/iProovSupport.js"
 import { IproovTokenService } from "./iproov-token.service"
 import { IproovSupportCheckerService } from "./iproov-support-checker.service"
@@ -98,8 +98,11 @@ export class IproovComponent {
     })
   }
 
-  private createIproovMe() {
-    const iproovMe = document.createElement("iproov-me")
+  private async createIproovMe() {
+    const sdkUrl = new URL("iproov/iProovMe.js", document.baseURI).href
+    await import(/* webpackIgnore: true */ /* @vite-ignore */ sdkUrl)
+
+    const iproovMe = document.createElement("iproov-me") as IProovMe
     iproovMe.setAttribute("token", this.token)
     iproovMe.setAttribute("base_url", this.base_url)
     iproovMe.setAttribute("assets_url", this.assets_url)
@@ -109,7 +112,7 @@ export class IproovComponent {
 }
 ```
 
-> **Important:** The `assets_url` attribute tells the SDK where to find its assets. Set this to the URL where your application serves the iProov SDK assets (copied from `node_modules/@iproov/web-sdk` to your public/assets directory).
+> **Important:** `iProovMe.js` is loaded by URL rather than imported, because it must reach the browser exactly as published — if the Angular build processes it, every transaction fails. `import type` is removed at compile time, so it is safe. See [Serving the SDK](#serving-the-sdk) for the copy step and `assets_url`.
 
 Add any [custom slots](https://github.com/iProov/web?tab=readme-ov-file#-slots):
 
@@ -212,29 +215,25 @@ export class IproovTokenService {
 }
 ```
 
-## Copying SDK Assets
+## Serving the SDK
 
-Add a `postinstall` script to your `package.json` to copy the SDK assets:
-
-```json
-{
-  "scripts": {
-    "postinstall": "cp -r node_modules/@iproov/web-sdk/iProovMe.js node_modules/@iproov/web-sdk/iProovWorker.js node_modules/@iproov/web-sdk/iProovWorkerWasm.js node_modules/@iproov/web-sdk/iProovWasm.wasm public/"
-  }
-}
-```
-
-Or configure assets in `angular.json`:
+Angular copies `assets` entries as-is, in `ng serve` and `ng build` alike, so serve the SDK from there. Add two entries to the build options' `assets` in `angular.json`:
 
 ```json
 {
   "assets": [
-    { "glob": "**/*", "input": "public", "output": "/" }
+    { "glob": "**/*", "input": "public" },
+    { "glob": "iProovMe.js", "input": "node_modules/@iproov/web-sdk", "output": "iproov" },
+    { "glob": "**/*", "input": "node_modules/@iproov/web-sdk/iproov-assets", "output": "iproov/iproov-assets" }
   ]
 }
 ```
 
-Then set `assets_url` to the URL where your application serves these files.
+The component above resolves `iproov/iProovMe.js` against `document.baseURI`, so the URL follows your `<base href>`.
+
+Set `assets_url` to the `iproov/` folder, such as `https://your.app.example/iproov/`, to load the rest of the SDK from the copy. Leave it unset to load it from cdn.iproov.app, and drop the second entry.
+
+See [Loading the SDK](Serving-Assets-And-CORS#loading-the-sdk) for the full recipe.
 
 ## Migrating from an NgModule application
 
